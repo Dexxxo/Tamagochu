@@ -28,11 +28,12 @@ const vw = (s, now) => L.view(s, now == null ? T0 : now)
 
 // ---------- world ----------
 test('world: путь внутри комнаты и через проёмы', () => {
-  const p = W.walkPlan({ room: 'main', x: 0.2, d: 0.7 }, { room: 'main', x: 0.8, d: 0.7 }, 'adult', 'walk')
+  const [lo, hi] = W.xLimits('adult')
+  const p = W.walkPlan({ room: 'main', x: lo, d: 0.9 }, { room: 'main', x: hi, d: 0.9 }, 'adult', 'walk')
   assert.equal(p.gait, 'walk')
-  assert.ok(Math.abs(p.dur - (0.6 / 0.28) * 1000) < 5)
-  assert.equal(W.posAt(p, 0).x, 0.2)
-  assert.ok(Math.abs(W.posAt(p, p.dur / 2).x - 0.5) < 0.01)
+  assert.ok(Math.abs(p.dur - ((hi - lo) / 0.28) * 1000) < 5)
+  assert.equal(W.posAt(p, 0).x, lo)
+  assert.ok(Math.abs(W.posAt(p, p.dur / 2).x - (lo + hi) / 2) < 0.01)
   assert.equal(W.posAt(p, p.dur + 5).done, true)
   const far = W.walkPlan({ room: 'kitchen', x: 0.5, d: 0.8 }, { room: 'bath', x: 0.5, d: 0.8 }, 'adult', 'walk')
   const rooms = new Set(far.segs.map(s => s.room))
@@ -312,9 +313,10 @@ test('actor: касания: на Тео → pet; предметы → дейс�
   assert.equal(A.tap(a, { kind: 'teo' }, T0, vs, ctx).want, null)
   const call = A.tap(a, { kind: 'floor', room: 'main', x: 0.9, d: 0.9 }, T0, v, ctx)
   let b = call.actor
-  for (let t = T0; t <= T0 + 2200; t += 100) b = A.advance(b, t, v, ctx).actor
-  const arrived = A.frame(b, T0 + 2200, v)
-  assert.ok(Math.abs(arrived.x - 0.9) < 0.02 && Math.abs(arrived.d - 0.9) < 0.02)
+  for (let t = T0; t <= T0 + 1000; t += 100) b = A.advance(b, t, v, ctx).actor
+  const arrived = A.frame(b, T0 + 1000, v)
+  const hiX = W.xLimits(v.stage.id)[1] // точка на полу подтягивается на экран, тело не уходит за край
+  assert.ok(Math.abs(arrived.x - hiX) < 0.02 && Math.abs(arrived.d - 0.9) < 0.02, JSON.stringify([arrived.x, arrived.d, hiX]))
   assert.equal(arrived.action, 'wag')
   assert.equal(A.tap(a, { kind: 'floor', room: 'main', x: 0.9, d: 0.9 }, T0, vs, ctx).actor, a)
 })
@@ -545,4 +547,31 @@ test('frame отдаёт время и длительность текущего
   assert.equal(f.t, 400)
   assert.equal(f.dur, 1500)
   assert.equal(f.parts.act, 'bow')
+})
+
+test('actor: переходы: из лёжа и из сидя сначала встаёт, в лёжа сначала ложится', () => {
+  const kindOf = a => (a.step ? (a.step.type === 'go' ? 'walk' : a.step.action) : null)
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }]) {
+      const s = mk(10, patch)
+      const v = vw(s)
+      const ctx = { rand: lcg(seed) }
+      let a = A.create(T0)
+      if (patch.needs && patch.needs.energy === 30 && !patch.sleeping) a = A.onCare(a, 'toggleSleep', L.toggleSleep(s, T0), T0, vw(L.toggleSleep(s, T0).state), ctx).actor
+      const seen = []
+      for (let t = T0; t <= T0 + 240000; t += 100) {
+        a = A.advance(a, t, v, ctx).actor
+        const k = kindOf(a)
+        if (k && seen[seen.length - 1] !== k) seen.push(k)
+      }
+      const LOW = ['sit', 'beg', 'ask', 'roll']
+      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down']
+      for (let i = 1; i < seen.length; i++) {
+        const p = seen[i - 1], n = seen[i]
+        assert.ok(!(LYING.includes(p) && n === 'walk'), `из лёжа сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        assert.ok(!(LOW.includes(p) && n === 'walk'), `из позы внизу сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        assert.ok(!(['lie', 'sleep', 'lie-sick'].includes(n) && !LYING.includes(p)), `ложится без перехода: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+      }
+    }
+  }
 })

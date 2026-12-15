@@ -18,8 +18,9 @@
   const HOP_MS = 2500 // сколько идти из комнаты в соседнюю
   const SPOTS = {
     kitchen: ['food-bowl', 'water-bowl', 'window'],
-    main: ['bed', 'toy-basket', 'ball', 'window', 'phone', 'door', 'center'],
-    bath: ['tub', 'sink', 'mat']
+    // 'bed' и 'tub' сюда не входят: в лежанку и ванну Тео идёт только по делу (сон, купание)
+    main: ['toy-basket', 'ball', 'window', 'phone', 'door', 'center'],
+    bath: ['sink', 'mat']
   }
 
   // Что делает Тео, когда нужды в порядке. emotion — мимика, ms — сколько держать (от, до).

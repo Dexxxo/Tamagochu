@@ -404,7 +404,7 @@
    },
    "acts": {
     "roll": {
-     "file": "teo/newborn/act-roll.webp",
+     "file": "teo/newborn/act-roll-clean.webp",
      "grid": [
       3,
       2
@@ -436,7 +436,7 @@
      "cx": 600
     },
     "crawl": {
-     "file": "teo/newborn/act-crawl.webp",
+     "file": "teo/newborn/act-crawl-clean.webp",
      "grid": [
       2,
       2
@@ -452,7 +452,7 @@
      "cx": 600
     },
     "sleep-curl": {
-     "file": "teo/newborn/act-sleep-curl.webp",
+     "file": "teo/newborn/act-sleep-curl-clean.webp",
      "grid": [
       2,
       1
@@ -468,7 +468,7 @@
      "cx": 600
     },
     "lie-sick": {
-     "file": "teo/newborn/act-lie-sick.webp",
+     "file": "teo/newborn/act-lie-sick-clean.webp",
      "grid": [
       2,
       1
@@ -484,7 +484,7 @@
      "cx": 600
     },
     "bath-sit": {
-     "file": "teo/newborn/act-bath-sit.webp",
+     "file": "teo/newborn/act-bath-sit-clean.webp",
      "grid": [
       2,
       1
@@ -514,10 +514,90 @@
      "floor": 820,
      "pixelRatio": 2,
      "cx": 600
+    },
+    "sit": {
+     "file": "teo/newborn/act-sit.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "wag": {
+     "file": "teo/newborn/act-wag.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "eat": {
+     "file": "teo/newborn/act-eat.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "drink": {
+     "file": "teo/newborn/act-drink.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "beg": {
+     "file": "teo/newborn/act-beg.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
     }
    },
    "body": {
-    "file": "teo/newborn/body.webp",
+    "file": "teo/newborn/body-clean.webp",
     "parts": {
      "torso-stand": {
       "rect": [
@@ -1206,9 +1286,9 @@
   "spots": {
    "kitchen": {
     "food-bowl": {
-     "x": 0.15,
+     "x": 0.45,
      "d": 0.84,
-     "face": "right",
+     "face": "left",
      "look": "food-bowl"
     },
     "water-bowl": {
@@ -1218,14 +1298,14 @@
      "look": "water-bowl"
     },
     "window": {
-     "x": 0.18,
+     "x": 0.32,
      "d": 0.66,
      "face": "left",
      "look": "window"
     },
     "center": {
      "x": 0.5,
-     "d": 0.76,
+     "d": 0.9,
      "face": "right",
      "look": "player"
     }
@@ -1238,14 +1318,14 @@
      "look": "player"
     },
     "toy-basket": {
-     "x": 0.35,
-     "d": 0.64,
+     "x": 0.4,
+     "d": 0.66,
      "face": "left",
      "look": "toy-basket"
     },
     "ball": {
-     "x": 0.64,
-     "d": 0.78,
+     "x": 0.62,
+     "d": 0.9,
      "face": "right",
      "look": "ball"
     },
@@ -1262,7 +1342,7 @@
      "look": "phone"
     },
     "door": {
-     "x": 0.12,
+     "x": 0.3,
      "d": 0.7,
      "face": "left",
      "look": "door"
@@ -1274,8 +1354,8 @@
      "look": "bag"
     },
     "center": {
-     "x": 0.6,
-     "d": 0.8,
+     "x": 0.5,
+     "d": 0.9,
      "face": "right",
      "look": "player"
     }
@@ -1288,19 +1368,19 @@
      "look": "tub"
     },
     "sink": {
-     "x": 0.6,
-     "d": 0.63,
+     "x": 0.5,
+     "d": 0.64,
      "face": "right",
      "look": "sink"
     },
     "mat": {
-     "x": 0.59,
-     "d": 0.65,
+     "x": 0.32,
+     "d": 0.64,
      "face": "right",
      "look": "player"
     },
     "center": {
-     "x": 0.55,
+     "x": 0.5,
      "d": 0.92,
      "face": "right",
      "look": "player"
@@ -1374,6 +1454,73 @@
     "d": 0.855,
     "scale": 0.65
    }
+  },
+  "obstacles": {
+   "kitchen": [
+    {
+     "id": "food-bowl",
+     "x0": 0.2,
+     "x1": 0.4,
+     "d0": 0.81,
+     "d1": 0.86
+    },
+    {
+     "id": "water-bowl",
+     "x0": 0.6,
+     "x1": 0.8,
+     "d0": 0.81,
+     "d1": 0.86
+    }
+   ],
+   "main": [
+    {
+     "id": "bed",
+     "x0": 0.28,
+     "x1": 0.72,
+     "d0": 0.71,
+     "d1": 0.81
+    },
+    {
+     "id": "toy-basket",
+     "x0": 0.08,
+     "x1": 0.34,
+     "d0": 0.58,
+     "d1": 0.64
+    },
+    {
+     "id": "phone",
+     "x0": 0.66,
+     "x1": 0.89,
+     "d0": 0.62,
+     "d1": 0.7
+    },
+    {
+     "id": "bag",
+     "x0": 0.57,
+     "x1": 0.71,
+     "d0": 0.56,
+     "d1": 0.62
+    }
+   ],
+   "bath": [
+    {
+     "id": "tub",
+     "x0": 0.1,
+     "x1": 0.7,
+     "d0": 0.74,
+     "d1": 0.86
+    },
+    {
+     "id": "sink",
+     "x0": 0.59,
+     "x1": 0.87,
+     "d0": 0.58,
+     "d1": 0.64
+    }
+   ]
+  },
+  "view": {
+   "visible": 0.847
   }
  },
  "props": {
