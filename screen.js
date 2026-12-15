@@ -357,12 +357,13 @@
       const f = o.frame
       if (!f) return
       const p = lay.teo.toScreen(f.x, f.d)
-      const sc = lay.teo.bodyW / (RD.LENGTH.newborn || 180)
+      const teoW = lay.teo.bodyW * (LY.TEO_DRAW || 1) // в полосе Тео меньше, чем в макете, чтобы не заслонять миски и ванночку
+      const sc = teoW / (RD.LENGTH.newborn || 180)
       // мягкая тень на полу
       ctx.fillStyle = 'rgba(80,50,20,0.16)'
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2 * lay.k, lay.teo.bodyW * 0.36, 9 * lay.k, 0, 0, Math.PI * 2); ctx.fill()
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2 * lay.k, teoW * 0.36, 7 * lay.k, 0, 0, Math.PI * 2); ctx.fill()
       RD.drawTeo(ctx, assets, o.stage || 'newborn', f, p.x, p.y, sc, now)
-      const w = lay.teo.bodyW * 0.6, h = lay.teo.bodyW * 0.5 // только тело: чтобы касание миски рядом не принималось за касание Тео
+      const w = teoW * 0.7, h = teoW * 0.6 // только тело: чтобы касание миски рядом не принималось за касание Тео
       S.teoHit = { x: p.x - w / 2, y: p.y - h, w, h }
       // всплески эмоций над головой
       for (const q of o.fx || []) {

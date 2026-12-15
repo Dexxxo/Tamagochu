@@ -145,6 +145,8 @@
   // Мир веранды для TeoWorld.configure: одна комната main, x = экранная доля ширины, d = глубина пола.
   // Станции стоят выше пола, поэтому Тео подходит к ним на пол ПЕРЕД спрайтом и смотрит на них.
   // px — где стоит центр Тео (в дизайн-пикселях 390 по ширине). Тело 187 px = BODY_FRAC новорождённого, края не выходят.
+  // Тео в полосе рисуется в 0.7 от размера из макета: в 187 px он перекрывал миски и ванночку.
+  const TEO_DRAW = 0.7
   const STRIP_SPOTS = {
     bed: { px: 100, d: 0.9, face: 'left', look: 'bed' },
     'toy-basket': { px: 118, d: 0.62, face: 'left', look: 'toy-basket' },
@@ -162,11 +164,12 @@
     }
     return {
       view: { visible: 1 },
+      bodyFrac: { newborn: TEO_DRAW * 0.5 }, // доля ширины экрана, которую занимает уменьшенный Тео
       spots: { main: spots },
       // препятствий на полу нет: миски и ванночка стоят выше пола (одна невидимая заглушка, чтобы список заменился)
       obstacles: { main: [{ id: 'none', x0: 0.985, x1: 0.99, d0: 0.985, d1: 0.99 }] }
     }
   }
 
-  return Object.freeze({ compute, problems, stripConfig, STRIP_SPOTS, DESIGN: D, DW, DH, MIN_TOUCH, MIN_STEP, STATION_IDS })
+  return Object.freeze({ compute, problems, stripConfig, STRIP_SPOTS, TEO_DRAW, DESIGN: D, DW, DH, MIN_TOUCH, MIN_STEP, STATION_IDS })
 })

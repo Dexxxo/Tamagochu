@@ -73,7 +73,7 @@
   const MARGIN = { x: 0.03, d: 0.02 } // запас вокруг препятствия при обходе
   const PATH_X = [0.14, 0.86] // при обходе Тео может чуть выйти к краю кадра, но не дальше
   // Доля ширины экрана, которую занимает тело Тео (как BODY_FRAC в render.js), и какая доля комнаты видна (zoom 1.18)
-  const BODY_FRAC = { newborn: 0.5, baby: 0.58, puppy: 0.66, teen: 0.74, young: 0.8, adult: 0.84, senior: 0.84 }
+  let BODY_FRAC = { newborn: 0.5, baby: 0.58, puppy: 0.66, teen: 0.74, young: 0.8, adult: 0.84, senior: 0.84 }
   let VISIBLE = 1 / 1.18
 
   // Скорость в ширинах комнаты за секунду. gait — что рисовать.
@@ -281,6 +281,11 @@
         SPOTS[room][id] = Object.assign({}, SPOTS[room][id], { x: s.x, d: s.d }, s.face ? { face: s.face } : {}, s.look ? { look: s.look } : {})
         applied++
       }
+    }
+    if (cfg.bodyFrac && typeof cfg.bodyFrac === 'object') {
+      const nf = Object.assign({}, BODY_FRAC)
+      for (const k of Object.keys(cfg.bodyFrac)) { if (k in nf && okNum(cfg.bodyFrac[k], 0.1, 1)) { nf[k] = cfg.bodyFrac[k]; applied++ } else rejected++ }
+      BODY_FRAC = nf
     }
     if (cfg.view && okNum(cfg.view.visible, 0.5, 1)) { VISIBLE = cfg.view.visible; applied++ }
     for (const room of Object.keys(cfg.obstacles || {})) {
