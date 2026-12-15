@@ -57,6 +57,7 @@
   // ---------- шаги ----------
   // в режиме веранды (TeoBrain.setStrip) весь дом это комната main
   const rm = room => (B.strip && B.strip() ? 'main' : room)
+  const MIN_WALK_MS = 300
   const go = (room, where, mode, extra) => Object.assign({ type: 'go', room: rm(room), where, mode: mode || 'walk' }, extra || {})
   const doing = (action, emotion, ms, extra) => Object.assign({ type: 'do', action, emotion, ms }, extra || {})
 
@@ -127,6 +128,8 @@
     if (st.type === 'go') {
       const target = resolve(a, st)
       const plan = W.walkPlan({ room: a.room, x: a.x, d: a.d, facing: a.facing }, target, a.stage, st.mode)
+      // слишком короткий шаг (меньше MIN_WALK_MS) не показываем: иначе поза мигает между «ползёт» и тем, что он делал
+      if (plan.dur > 0 && plan.dur < MIN_WALK_MS) plan.dur = 0
       st.target = target
       a.plan = plan
       a.stepEnd = t + plan.dur

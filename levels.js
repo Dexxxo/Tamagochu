@@ -11,7 +11,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict'
 
-  const FOOD_TILES = ['meat', 'bone', 'cheese', 'apple', 'milk']
+  const FOOD_TILES = ['meat', 'bone', 'cheese', 'apple'] // молока в tiles.webp нет: его фишка была бы невидимой
   // какой потребности соответствует какой ресурс
   const RES_NEED = { food: 'food', water: 'water', bubble: 'clean', toy: 'fun' }
   const RES_TILE = { water: 'water', bubble: 'bubble', toy: 'toy', heart: 'heart', star: 'star' }
