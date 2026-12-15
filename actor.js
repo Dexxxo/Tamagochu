@@ -79,16 +79,42 @@
 
   // Позы «внизу»: из них нельзя сразу пойти, сначала встаёт. И позы, в которые сначала ложатся.
   const LOW_POSE = { sit: 1, beg: 1, ask: 1, roll: 1 }
-  const LYING = { lie: 1, sleep: 1, 'lie-sick': 1, 'lie-down': 1 }
+  const LYING = { lie: 1, sleep: 1, 'lie-sick': 1, 'lie-down': 1, 'lie-down-sick': 1 }
+  const SICK_LYING = { 'lie-sick': 1, 'lie-down-sick': 1 }
+  const STANDING_UP = { 'get-up': 1, 'get-up-sick': 1, 'stand-up': 1 }
+  // длительности шагов-переходов = кадры листа Codex ÷ fps: 4 кадра при 6 к/с ≈ 670 мс, stand-up 4 при 8 к/с = 500 мс
+  const TR_MS = { 'lie-down': 700, 'get-up': 700, 'lie-down-sick': 700, 'get-up-sick': 700, 'stand-up': 500 }
 
   // Плавный переход между позами: вставляет короткий шаг «встаёт» или «ложится», если без него было бы резко.
   // Возвращает шаг-переход или null. Листы act-get-up и act-lie-down рисует Codex, пока их нет, играет сборка из деталей.
+  // Что Тео может делать, лёжа в корзинке: остальное (сидит, прыгает, виляет) он делает рядом, а не внутри
+  const BED_STAY = { sleep: 1, lie: 1, 'lie-sick': 1, spin: 1, yawn: 1, 'lie-down': 1, 'lie-down-sick': 1, 'get-up': 1, 'get-up-sick': 1 }
+  const bedRect = () => (W.OBSTACLES.main || []).find(q => q.id === 'bed')
+  function inBed(a) {
+    const o = bedRect()
+    return a.room === 'main' && !!o && a.x > o.x0 && a.x < o.x1 && a.d > o.d0 && a.d < o.d1
+  }
+
   function transitionFor(a, st) {
     const prev = a.curAction || 'idle'
     const next = st.type === 'go' ? 'walk' : st.action
-    if (LYING[prev] && !LYING[next] && next !== 'get-up') return doing('get-up', 'drowsy', 800)
-    if (LOW_POSE[prev] && st.type === 'go') return doing('idle', 'joy', 350)
-    if (!LYING[prev] && !LOW_POSE[prev] && LYING[next]) return doing('lie-down', 'drowsy', 800)
+    // встал в корзинке (например, после лекарства): сидеть, прыгать и виляя не внутри, сначала выходит
+    if (st.type !== 'go' && !BED_STAY[next] && !LYING[prev] && inBed(a)) return go('main', { x: a.x, d: bedRect().d1 + 0.06 }, 'walk') // шаг вперёд из корзинки, в центр комнаты не нужно
+    const nextSick = !!SICK_LYING[next]
+    // из лёжа в любое другое: встаёт (больной своим листом)
+    if (LYING[prev] && !LYING[next] && !STANDING_UP[next]) return doing(SICK_LYING[prev] ? 'get-up-sick' : 'get-up', SICK_LYING[prev] ? 'sick' : 'drowsy', TR_MS['get-up'])
+    // из sit/beg/ask в движение: сначала опускает лапы до sit (если просил), потом stand-up
+    if (LOW_POSE[prev] && !LOW_POSE[next] && !LYING[next] && !STANDING_UP[next] && st.type === 'go') {
+      if (prev === 'beg' || prev === 'ask') return doing('sit', 'joy', 350)
+      if (prev === 'sit') return doing('stand-up', 'joy', TR_MS['stand-up'])
+      return doing('idle', 'joy', 350) // roll: лежит на спине, отдельного листа нет
+    }
+    // в лёжа из стойки: ложится (больной своим листом); из sit сначала встаёт
+    if (!LYING[prev] && LYING[next] && next !== 'lie-down' && next !== 'lie-down-sick') {
+      if (LOW_POSE[prev] && prev === 'sit') return doing('stand-up', 'joy', TR_MS['stand-up'])
+      if (LOW_POSE[prev] && (prev === 'beg' || prev === 'ask')) return doing('sit', 'joy', 350)
+      if (!LOW_POSE[prev]) return doing(nextSick ? 'lie-down-sick' : 'lie-down', nextSick ? 'sick' : 'drowsy', TR_MS['lie-down'])
+    }
     return null
   }
 

@@ -74,8 +74,12 @@
     tilt: rig({ pitch: 'tilt' }),
     pet: wholeOr('pet', 'wag-rig', CALM),
     sneeze: wholeOr('sneeze', 'idle', CALM),
-    'lie-down': wholeOr('lie-down', 'lie', CALM),
-    'get-up': wholeOr('get-up', 'idle', CALM),
+    // переходы играют цельным листом при любой мимике (emotions: null): они короткие, а резкая смена на сборку из деталей как раз и была «резко»
+    'lie-down': wholeOr('lie-down', 'lie', null),
+    'get-up': wholeOr('get-up', 'idle', null),
+    'stand-up': wholeOr('stand-up', 'idle', null), // из sit в стойку, 500 мс
+    'lie-down-sick': wholeOr('lie-down-sick', 'lie-sick', null), // стойка в позу lie-sick
+    'get-up-sick': wholeOr('get-up-sick', 'idle', null), // из позы lie-sick в стойку
     bark: wholeOr('bark', 'bark-rig', ['bark', 'joy', 'laugh', 'surprise']),
     'bark-rig': rig({ legsF: 'bow', pitch: 'up', tail: 'wag' })
   }
@@ -159,6 +163,9 @@
     'happy-jump': { sequence: [0, 1, 2, 3, 4, 5] },
     'lie-down': { sequence: [0, 1, 2, 3] },
     'get-up': { sequence: [0, 1, 2, 3] },
+    'stand-up': { sequence: [0, 1, 2, 3] },
+    'lie-down-sick': { sequence: [0, 1, 2, 3] },
+    'get-up-sick': { sequence: [0, 1, 2, 3] },
     sneeze: { sequence: [0, 1, 2, 3, 4] },
     sit: { sequence: [0, 1, 2, 3, 4, 5, 4], loop: [3, 6] },
     eat: { sequence: [0, 1, 2, 3, 4, 5], loop: [2, 4] },

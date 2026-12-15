@@ -543,7 +543,7 @@ test('frame отдаёт время и длительность текущего
 test('actor: переходы: из лёжа и из сидя сначала встаёт, в лёжа сначала ложится', () => {
   const kindOf = a => (a.step ? (a.step.type === 'go' ? 'walk' : a.step.action) : null)
   for (const seed of [1, 2, 3, 4, 5, 6]) {
-    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }]) {
+    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }, { sick: true }]) {
       const s = mk(10, patch)
       const v = vw(s)
       const ctx = { rand: lcg(seed) }
@@ -556,13 +556,45 @@ test('actor: переходы: из лёжа и из сидя сначала в�
         if (k && seen[seen.length - 1] !== k) seen.push(k)
       }
       const LOW = ['sit', 'beg', 'ask', 'roll']
-      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down']
+      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down', 'lie-down-sick']
       for (let i = 1; i < seen.length; i++) {
         const p = seen[i - 1], n = seen[i]
         assert.ok(!(LYING.includes(p) && n === 'walk'), `из лёжа сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
         assert.ok(!(LOW.includes(p) && n === 'walk'), `из позы внизу сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
         assert.ok(!(['lie', 'sleep', 'lie-sick'].includes(n) && !LYING.includes(p)), `ложится без перехода: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        // больной ложится и встаёт своими листами, здоровый своими
+        if (n === 'lie-sick' && !LYING.includes(p)) assert.fail('больной ложится без перехода')
+        if (n === 'lie-down') assert.ok(!patch.sick, 'больной ложится листом для сна')
+        if (p === 'lie-sick' && n !== 'lie-sick') assert.equal(n, 'get-up-sick', `больной встаёт не своим листом: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        if (p === 'sit' && n === 'walk') assert.fail('из sit идёт без stand-up')
+        if (n === 'stand-up') assert.equal(p, 'sit', 'stand-up начинается из sit')
       }
     }
   }
+})
+
+test('actor: вылечили в корзинке: встаёт листом get-up-sick, потом сидит и прыгает уже рядом, а не внутри', () => {
+  const s = mk(1, { sick: true }); s.items.medicine = 1
+  const v = vw(s)
+  const ctx = { rand: lcg(21) }
+  let a = A.create(T0)
+  let t = T0
+  for (; t <= T0 + 60000; t += 100) { a = A.advance(a, t, v, ctx).actor; if (a.curAction === 'lie-sick') break }
+  assert.equal(a.curAction, 'lie-sick')
+  const res = L.medicine(s, t)
+  assert.equal(res.ok, true)
+  const v2 = vw(res.state, t)
+  a = A.onCare(a, 'medicine', res, t, v2, ctx).actor
+  const seen = []
+  const bed = W.OBSTACLES.main.find(o => o.id === 'bed')
+  for (let i = 0; i < 400; i++) {
+    t += 100
+    a = A.advance(a, t, v2, ctx).actor
+    const f = A.frame(a, t, v2)
+    if (!seen.length || seen[seen.length - 1] !== a.curAction) seen.push(a.curAction)
+    if (['sit', 'jump', 'wag'].includes(a.curAction)) assert.ok(!(f.x > bed.x0 && f.x < bed.x1 && f.d > bed.d0 && f.d < bed.d1), `${a.curAction} внутри корзинки`)
+  }
+  assert.equal(seen[0], 'get-up-sick')
+  assert.ok(seen.includes('sit') && seen.includes('jump'))
+  assert.ok(!seen.includes('get-up'), 'больной встаёт листом для сна')
 })
