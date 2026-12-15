@@ -16,7 +16,7 @@
 
   const ROOMS = ['kitchen', 'main', 'bath']
   const ROOM_W = 1080
-  const ROOM_H = 1620
+  let ROOM_H = 1620 // 2160, когда в манифесте есть комнаты cozy (T02)
   const LENGTH = { newborn: 180, baby: 240, puppy: 300, teen: 360, young: 400, adult: 420, senior: 420 }
   // Тео крупнее, чем «в натуральную величину», пока он маленький: чем младше, тем больше добавка.
   // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
@@ -42,7 +42,13 @@
     const jobs = []
     const img = {}
     const add = (key, file) => { if (file && !img[key]) { img[key] = null; jobs.push(loadImage(base + file).then(im => { img[key] = im })) } }
-    for (const r of ROOMS) if (manifest.rooms[r]) add('room:' + r, manifest.rooms[r].day)
+    const cozy = ROOMS.every(r => manifest.rooms[r] && manifest.rooms[r].cozy && manifest.rooms[r].cozy.day && manifest.rooms[r].cozy.floor)
+    ROOM_H = cozy ? 2160 : 1620
+    for (const r of ROOMS) {
+      const m = manifest.rooms[r]
+      if (!m) continue
+      if (cozy) { add('room:' + r + ':day', m.cozy.day); if (m.cozy.night) add('room:' + r + ':night', m.cozy.night) } else add('room:' + r + ':day', m.day)
+    }
     for (const [id, p] of Object.entries(manifest.props || {})) add('prop:' + id, p.file)
     for (const [stage, kit] of Object.entries(manifest.teo || {})) {
       if (!kit.body) continue
@@ -117,6 +123,8 @@
     const found = kitFor(assets, stage)
     if (!found) return null
     const { kit, kitStage } = found
+    // у возраста нет листа этой цельной анимации: играем запасную сборку из деталей
+    if (f.parts.source === 'act' && !(kit.acts && kit.acts[f.parts.act]) && f.parts.fallback) f = Object.assign({}, f, { parts: f.parts.fallback })
     const k = LENGTH[stage] / LENGTH[kitStage]
     sc *= k // sc: экран / логический (1x) пиксель
     const br = (kit.body && kit.body.pixelRatio) || 1 // тело нарисовано в br раз крупнее: rect/pivot/attach в пикселях файла
@@ -132,7 +140,7 @@
       const a = kit.acts[f.parts.act]
       const img = assets.img[kitStage + ':act:' + f.parts.act]
       if (a && img) {
-        const fr = Math.floor((now / 1000) * a.fps) % a.frames
+        const fr = TeoPose.actFrame(a, f.parts.act, f.t, f.dur, now)
         const cols = a.grid[0]
         const [cw, ch] = a.cell
         const ar = a.pixelRatio || 1 // клетка/пол/центр в пикселях файла (@2x = 2)
@@ -204,7 +212,10 @@
       const X = Math.round(ri * wR - camLeft)
       if (X > W || X + wR < 0) continue
       const room = ROOMS[ri]
-      const bg = assets.img['room:' + room]
+      const cz = man.rooms[room].cozy
+      const useCozy = ROOM_H === 2160 && cz
+      const night = !!(s.scene && (s.scene.night || s.scene.room === 'dim'))
+      const bg = (night && assets.img['room:' + room + ':night']) || assets.img['room:' + room + ':day']
       if (!bg) continue
       ctx.drawImage(bg, X, oy, wR + 1, roomH)
       // продолжение картинки сверху (стена) и снизу (пол): зеркало, к краю темнее
@@ -222,34 +233,65 @@
       }
       if (oy > 0) edge(0, oy, true)
       if (oy + roomH < H) edge(oy + roomH, H - oy - roomH, false)
-      const floor = man.rooms[room].floor
+      const floor = useCozy ? cz.floor : man.rooms[room].floor
+      const oldFloor = man.rooms[room].floor
+      // положение предмета на старом полу (1620) переносим на пол cozy по глубине
+      const propY = y0 => useCozy ? lerp(floor.farY, floor.nearY, (y0 - oldFloor.farY) / (oldFloor.nearY - oldFloor.farY)) : y0
       const layers = []
       let bedGeo = null
+      const seenProps = new Set()
 
       // предметы комнаты
       for (const [id, p] of Object.entries(man.props)) {
-        if (p.room !== room) continue
+        if (p.room !== room || !p.pos) continue
         const img = assets.img['prop:' + id]
         if (!img) continue
         const wid = p.worldId
+        if (wid === 'bed') continue // лежанка рисуется ниже двумя слоями
+        const dupKey = p.file + '|' + p.pos.join(',')
+        if (seenProps.has(dupKey)) continue
+        seenProps.add(dupKey)
         if (/^bowl-food-/.test(id) && id !== 'bowl-food-' + (s.frame.props['food-bowl'] || 'empty')) continue
         if (/^bowl-water-/.test(id) && id !== 'bowl-water-' + (s.frame.props['water-bowl'] || 'empty')) continue
         if (/^tub-(front|back)-/.test(id) && !id.endsWith('-' + (s.frame.props.tub || 'empty'))) continue
         const ppr = p.pixelRatio || 1 // картинка предмета @2x: pixelRatio 2 в манифесте у предмета
-        const w = (img.width / ppr) * p.scale * k
-        const h = (img.height / ppr) * p.scale * k
+        // wFrac: ширина предмета как доля ширины экрана (держит пропорцию с Тео на любом телефоне); иначе scale от размера картинки
+        const w = p.wFrac ? p.wFrac * W : (img.width / ppr) * p.scale * k
+        const h = p.wFrac ? w * img.height / img.width : (img.height / ppr) * p.scale * k
         const x = X + p.pos[0] * wR
-        const y = oy + p.pos[1] * roomH
-        let sortY = p.pos[1]
+        const py1 = propY(p.pos[1])
+        const y = oy + py1 * roomH
+        let sortY = py1
         if (/^tub-back/.test(id)) sortY -= 1
         let drawFn = () => ctx.drawImage(img, x - w / 2, y - h, w, h)
         if (wid === 'phone' && s.scene.phone === 'glow') {
           const inner = drawFn
           drawFn = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
         }
-        layers.push({ y: sortY, draw: drawFn, bed: wid === 'bed' })
-        if (wid === 'bed') bedGeo = { img, x, y, w, h }
+        layers.push({ y: sortY, draw: drawFn })
         if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
+      }
+      // лежанка: слой back до Тео, слой front после (Тео «лежит внутри»)
+      const bedProp = room === 'main' && (man.props['bed-basket'] || man.props['bed-basket-cozy'])
+      if (bedProp && bedProp.pos) {
+        const kind = s.scene && s.scene.bed === 'basket' ? 'basket' : 'dog'
+        const imB = assets.img['prop:bed-' + kind + '-back'], imF = assets.img['prop:bed-' + kind + '-front']
+        const whole = assets.img['prop:bed-basket']
+        const ref = imB || whole
+        if (ref) {
+          const ppr = bedProp.pixelRatio || 1
+          // лежанка по размеру Тео: корзина для малыша, лежанка побольше для взрослых
+          const w = (kind === 'basket' ? 0.6 : 0.85) * W, h = w * ref.height / ref.width
+          const x = X + bedProp.pos[0] * wR
+          const by = propY(bedProp.pos[1])
+          const y = oy + by * roomH
+          bedGeo = { x, y, w, h, by }
+          if (imB && imF) {
+            layers.push({ y: by - 0.0002, bedBack: true, draw: () => ctx.drawImage(imB, x - w / 2, y - h, w, h) })
+            layers.push({ y: by + 0.0002, bedFront: true, draw: () => ctx.drawImage(imF, x - w / 2, y - h, w, h) })
+          } else if (whole) layers.push({ y: by, bed: true, draw: () => ctx.drawImage(whole, x - w / 2, y - h, w, h) })
+          hits.push({ id: 'bed', kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
+        }
       }
       const win = man.world.props.window
       if (win && win.room === room) hits.push({ id: 'window', kind: 'prop', room: ri, x: X + (win.x - 0.2) * wR, y: oy + 0.15 * roomH, w: 0.4 * wR, h: 0.3 * roomH })
@@ -278,10 +320,8 @@
           }
         })
         if (inBed && bedGeo) {
-          for (const l of layers) if (l.bed) l.y = -1
-          // передний борт корзины поверх Тео: нижняя часть картинки лежанки
-          const g = bedGeo
-          layers.push({ y: 5, draw: () => { ctx.save(); ctx.beginPath(); ctx.rect(g.x - g.w / 2 - 2, g.y - g.h * 0.3, g.w + 4, g.h * 0.3 + 4); ctx.clip(); ctx.drawImage(g.img, g.x - g.w / 2, g.y - g.h, g.w, g.h); ctx.restore() } })
+          // Тео в лежанке: задний слой под ним, передний борт поверх
+          for (const l of layers) { if (l.bedBack || l.bed) l.y = -1; if (l.bedFront) l.y = 5 }
         }
       }
       layers.sort((a, b) => a.y - b.y)
@@ -378,5 +418,6 @@
     return { x: clamp((px - hit.x) / hit.w, 0, 1), d: clamp(0.58 + t * 0.36, 0.58, 0.94) }
   }
 
-  return Object.freeze({ ROOMS, ROOM_W, ROOM_H, BOOST, LENGTH, load, draw, layout, drawTeo, floorAt, floorPoint })
+  const hasNightArt = assets => ROOMS.every(r => assets.img['room:' + r + ':night'])
+  return Object.freeze({ ROOMS, ROOM_W, get ROOM_H() { return ROOM_H }, hasNightArt, BOOST, LENGTH, load, draw, layout, drawTeo, floorAt, floorPoint })
 })

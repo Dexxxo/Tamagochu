@@ -286,7 +286,7 @@
         hud: { coins: view.coins, stageName: view.stage.name, ageDays: view.ageDays }
       })
       // тёплая затемнялка для сна/ночи — заглушка, цвет подберёт Codex
-      if (sc.room === 'dim' || sc.night) { ctx.fillStyle = sc.room === 'dim' ? 'rgba(20,20,60,0.35)' : 'rgba(30,30,80,0.18)'; ctx.fillRect(0, 0, W, H) }
+      if (!RD.hasNightArt(assets) && (sc.room === 'dim' || sc.night)) { ctx.fillStyle = sc.room === 'dim' ? 'rgba(20,20,60,0.35)' : 'rgba(30,30,80,0.18)'; ctx.fillRect(0, 0, W, H) }
       if (sc.tint === 'sick') { ctx.fillStyle = 'rgba(120,160,100,0.14)'; ctx.fillRect(0, 0, W, H) }
       const teo = hits.find(h => h.kind === 'teo')
       for (let i = fx.length - 1; i >= 0; i--) {

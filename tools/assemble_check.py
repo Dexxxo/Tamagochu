@@ -13,6 +13,7 @@ out = sys.argv[2] if len(sys.argv) > 2 else '/tmp/assemble.png'
 man = json.load(open(os.path.join(ART, 'manifest.json')))['teo'][age]
 body_img = Image.open(os.path.join(ART, man['body']['file'])).convert('RGBA')
 parts = man['body']['parts']
+BR = man['body'].get('pixelRatio', 1)  # тело нарисовано в BR раз крупнее; масштаб головы задан относительно 1x
 cache = {}
 def part(name):
     if name not in cache:
@@ -26,7 +27,7 @@ def head(sheet, cell, blink=False):
     img = Image.open(os.path.join(ART, m['file'])).convert('RGBA')
     cw, ch = m['cell']; cols = m['grid'][0]
     im = img.crop(((idx % cols) * cw, (idx // cols) * ch, (idx % cols + 1) * cw, (idx // cols + 1) * ch))
-    s = m['scale']
+    s = m['scale'] * BR
     im = im.resize((round(cw * s), round(ch * s)), Image.LANCZOS)
     nx, ny = m['neck'][idx]
     return im, (nx * s, ny * s)

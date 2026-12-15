@@ -522,6 +522,7 @@
     const ball = a.ball.carried ? { room: pos.room, x: pos.x + (pos.facing === 'right' ? 0.05 : -0.05), d: pos.d, carried: true } : Object.assign({}, a.ball)
     return {
       now, room: pos.room, x: pos.x, d: pos.d, facing: pos.facing,
+      t: st ? Math.max(0, now - a.stepStart) : 0, dur: st ? Math.max(0, a.stepEnd - a.stepStart) : 0, // время и длительность текущего действия (для разовых цельных анимаций)
       moving: !!pos.moving, gait: pos.moving ? pos.gait : null,
       action, emotion, bubble: st && st.type === 'do' ? a.bubble : null, look: pos.moving ? null : a.look,
       carry: a.ball.carried ? 'ball' : null,

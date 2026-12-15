@@ -35,7 +35,9 @@
     ask: rig({ torso: 'sit', legsF: 'raised', legsB: 'sit', pitch: 'up' }),
     beg: rig({ torso: 'sit', legsF: 'raised', legsB: 'sit', pitch: 'up' }),
     yawn: rig({ torso: 'sit', legsB: 'sit', pitch: 'up' }),
-    stretch: rig({ legsF: 'bow', pitch: 'down' }),
+    // потягивание: цельная анимация act-bow (поклон: 0 1 2 3 2 1 0, на кадре 3 держится). Если у возраста нет листа, играет сборка 'stretch-rig'.
+    stretch: act('bow', { fallbackAction: 'stretch-rig' }),
+    'stretch-rig': rig({ legsF: 'bow', pitch: 'down' }),
     scratch: rig({ torso: 'sit', legsB: 'scratch', tail: 'down' }),
     sniff: rig({ legsF: 'step', pitch: 'down' }),
     wag: rig({ tail: 'wag' }),
@@ -86,6 +88,7 @@
     const sheet = CORE.includes(emotion) ? 'heads-core' : EXTRA.includes(emotion) ? 'heads-extra' : null
     if (!sheet) throw new RangeError('Нет такой мимики: ' + emotion)
     p.head = { sheet, cell: emotion }
+    if (p.fallbackAction) p.fallback = pose(p.fallbackAction, emotion, stage, flags)
     return p
   }
 
@@ -109,7 +112,7 @@
   function parts(p, stage, now, gait) {
     const young = stage === 'newborn' || stage === 'baby'
     const neckwear = stage === 'newborn' ? 'ribbon' : 'collar'
-    if (p.source === 'act') return { source: 'act', act: p.act, head: null, neckwear: null }
+    if (p.source === 'act') return { source: 'act', act: p.act, head: null, neckwear: null, fallback: p.fallback ? parts(p.fallback, stage, now, gait) : null }
     const ph = phaseAt(now, gait || 'walk')
     let fN, fF, bN, bF
     if (p.legsF === 'step') { fN = ph ? 'legF-step-back' : 'legF-step-forward'; fF = ph ? 'legF-step-forward-far' : 'legF-step-back-far' } else { [fN, fF] = LEGS_F[p.legsF] }
@@ -121,10 +124,31 @@
     return { source: 'rig', torso: 'torso-' + p.torso, legFN: fN, legFF: fF, legBN: bN, legBF: bF, tail, neckwear, head: p.head, ears: p.ears, pitch: p.pitch }
   }
 
+  // ---------- кадр цельной анимации ----------
+  // Разовые анимации с «удержанием»: sequence — порядок кадров листа, hold — индекс в sequence, где поза держится до конца действия.
+  // Значения по умолчанию лежат здесь, manifest.teo.<возраст>.acts.<имя>.sequence/hold их переопределяют.
+  const ACT_TIMING = { bow: { sequence: [0, 1, 2, 3, 2, 1, 0], hold: 3 } }
+
+  // Номер кадра листа. a — описание листа из manifest (frames, fps, sequence?, hold?), name — имя листа,
+  // t — мс с начала действия, dur — длительность действия (мс), now — общее время (для зацикленных листов).
+  function actFrame(a, name, t, dur, now) {
+    const seq = a.sequence || (ACT_TIMING[name] && ACT_TIMING[name].sequence)
+    if (!seq) return Math.floor((now / 1000) * a.fps) % a.frames // зацикленные: roll, crawl, sleep-curl...
+    const hold = a.hold != null ? a.hold : ACT_TIMING[name] ? ACT_TIMING[name].hold : null
+    const fm = 1000 / a.fps
+    t = Math.max(0, t || 0)
+    if (hold == null) return seq[Math.min(seq.length - 1, Math.floor(t / fm))]
+    const rise = hold, fall = seq.length - hold - 1
+    const holdMs = Math.max(fm, (dur || 0) - (rise + fall) * fm)
+    if (t < rise * fm) return seq[Math.floor(t / fm)]
+    if (t < rise * fm + holdMs) return seq[hold]
+    return seq[Math.min(seq.length - 1, hold + 1 + Math.floor((t - rise * fm - holdMs) / fm))]
+  }
+
   return Object.freeze({
     CORE_EMOTIONS: Object.freeze(CORE.slice()),
     EXTRA_EMOTIONS: Object.freeze(EXTRA.slice()),
     ACTIONS: Object.freeze(Object.keys(ACTIONS)),
-    pose, parts, phaseAt
+    pose, parts, phaseAt, actFrame, ACT_TIMING
   })
 })

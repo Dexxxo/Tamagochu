@@ -1,1845 +1,1869 @@
 {
-  "version": 1,
-  "teo": {
-    "newborn": {
-      "modelSheet": {
-        "file": "teo/newborn/model-sheet.webp",
-        "grid": [
-          4,
-          2
-        ],
-        "cell": [
-          512,
-          512
-        ],
-        "order": [
-          "side",
-          "three-quarter",
-          "front",
-          "back",
-          "sit",
-          "lie",
-          "sleep-curl",
-          "head-front"
-        ]
-      },
-      "headsCore": {
-        "file": "teo/newborn/heads-core.webp",
-        "grid": [
-          4,
-          3
-        ],
-        "cell": [
-          360,
-          360
-        ],
-        "order": [
-          "joy",
-          "laugh",
-          "surprise",
-          "curiosity",
-          "sadness",
-          "guilt",
-          "fear",
-          "drowsy",
-          "sleep",
-          "bark",
-          "beg",
-          "pet"
-        ],
-        "neck": [
-          [
-            156,
-            272
-          ],
-          [
-            156,
-            271
-          ],
-          [
-            156,
-            270
-          ],
-          [
-            156,
-            284
-          ],
-          [
-            156,
-            274
-          ],
-          [
-            156,
-            273
-          ],
-          [
-            156,
-            273
-          ],
-          [
-            156,
-            272
-          ],
-          [
-            156,
-            271
-          ],
-          [
-            156,
-            271
-          ],
-          [
-            156,
-            277
-          ],
-          [
-            156,
-            269
-          ]
-        ],
-        "mouth": [
-          [
-            264,
-            248
-          ],
-          [
-            249,
-            247
-          ],
-          [
-            270,
-            261
-          ],
-          [
-            270,
-            210
-          ],
-          [
-            261,
-            258
-          ],
-          [
-            258,
-            275
-          ],
-          [
-            246,
-            247
-          ],
-          [
-            264,
-            258
-          ],
-          [
-            279,
-            271
-          ],
-          [
-            267,
-            232
-          ],
-          [
-            264,
-            210
-          ],
-          [
-            246,
-            223
-          ]
-        ],
-        "scale": 0.4
-      },
-      "headsExtra": {
-        "file": "teo/newborn/heads-extra.webp",
-        "grid": [
-          4,
-          3
-        ],
-        "cell": [
-          360,
-          360
-        ],
-        "order": [
-          "sick",
-          "refuse",
-          "wet",
-          "lick",
-          "eat-a",
-          "eat-b",
-          "drink-a",
-          "drink-b",
-          "brush-a",
-          "brush-b",
-          "yawn",
-          "cry"
-        ],
-        "neck": [
-          [
-            156,
-            275
-          ],
-          [
-            156,
-            282
-          ],
-          [
-            156,
-            249
-          ],
-          [
-            156,
-            275
-          ],
-          [
-            156,
-            259
-          ],
-          [
-            156,
-            281
-          ],
-          [
-            162,
-            254
-          ],
-          [
-            156,
-            254
-          ],
-          [
-            156,
-            278
-          ],
-          [
-            156,
-            277
-          ],
-          [
-            156,
-            286
-          ],
-          [
-            156,
-            274
-          ]
-        ],
-        "mouth": [
-          [
-            261,
-            257
-          ],
-          [
-            300,
-            202
-          ],
-          [
-            270,
-            231
-          ],
-          [
-            273,
-            248
-          ],
-          [
-            246,
-            274
-          ],
-          [
-            267,
-            266
-          ],
-          [
-            246,
-            261
-          ],
-          [
-            264,
-            265
-          ],
-          [
-            246,
-            247
-          ],
-          [
-            267,
-            268
-          ],
-          [
-            234,
-            238
-          ],
-          [
-            261,
-            261
-          ]
-        ],
-        "scale": 0.4
-      },
-      "headsBlink": {
-        "file": "teo/newborn/heads-blink.webp",
-        "grid": [
-          4,
-          3
-        ],
-        "cell": [
-          360,
-          360
-        ],
-        "order": [
-          "joy",
-          "curiosity",
-          "surprise",
-          "sadness",
-          "guilt",
-          "fear",
-          "bark",
-          "beg",
-          "lick",
-          "refuse",
-          "wet",
-          "cry"
-        ],
-        "neck": [
-          [
-            156,
-            278
-          ],
-          [
-            156,
-            288
-          ],
-          [
-            156,
-            275
-          ],
-          [
-            156,
-            277
-          ],
-          [
-            156,
-            280
-          ],
-          [
-            156,
-            275
-          ],
-          [
-            156,
-            271
-          ],
-          [
-            156,
-            275
-          ],
-          [
-            156,
-            274
-          ],
-          [
-            156,
-            281
-          ],
-          [
-            157,
-            283
-          ],
-          [
-            156,
-            275
-          ]
-        ],
-        "mouth": [
-          [
-            255,
-            243
-          ],
-          [
-            294,
-            206
-          ],
-          [
-            234,
-            259
-          ],
-          [
-            234,
-            270
-          ],
-          [
-            249,
-            287
-          ],
-          [
-            243,
-            255
-          ],
-          [
-            264,
-            238
-          ],
-          [
-            234,
-            207
-          ],
-          [
-            258,
-            256
-          ],
-          [
-            291,
-            209
-          ],
-          [
-            264,
-            236
-          ],
-          [
-            249,
-            259
-          ]
-        ],
-        "scale": 0.4,
-        "unused": true
-      },
-      "acts": {
-        "roll": {
-          "file": "teo/newborn/act-roll.webp",
-          "grid": [
-            3,
-            2
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 6,
-          "fps": 10,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "shake": {
-          "file": "teo/newborn/act-shake.webp",
-          "grid": [
-            2,
-            2
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 4,
-          "fps": 14,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "crawl": {
-          "file": "teo/newborn/act-crawl.webp",
-          "grid": [
-            2,
-            2
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 4,
-          "fps": 6,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "sleep-curl": {
-          "file": "teo/newborn/act-sleep-curl.webp",
-          "grid": [
-            2,
-            1
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 2,
-          "fps": 1,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "lie-sick": {
-          "file": "teo/newborn/act-lie-sick.webp",
-          "grid": [
-            2,
-            1
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 2,
-          "fps": 1,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "bath-sit": {
-          "file": "teo/newborn/act-bath-sit.webp",
-          "grid": [
-            2,
-            1
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 2,
-          "fps": 3,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        },
-        "bow": {
-          "file": "teo/newborn/act-bow.webp",
-          "grid": [
-            2,
-            2
-          ],
-          "cell": [
-            1200,
-            880
-          ],
-          "frames": 4,
-          "fps": 8,
-          "floor": 820,
-          "pixelRatio": 2,
-          "cx": 600
-        }
-      },
-      "body": {
-        "file": "teo/newborn/body.webp",
-        "parts": {
-          "torso-stand": {
-            "rect": [
-              718,
-              0,
-              270,
-              164
-            ],
-            "pivot": [
-              136,
-              82
-            ],
-            "attach": {
-              "head": [
-                210,
-                22
-              ],
-              "legFN": [
-                186,
-                106
-              ],
-              "legFF": [
-                234,
-                98
-              ],
-              "legBN": [
-                52,
-                92
-              ],
-              "legBF": [
-                92,
-                84
-              ],
-              "tail": [
-                14,
-                66
-              ],
-              "ribbon": [
-                210,
-                36
-              ]
-            }
-          },
-          "torso-sit": {
-            "rect": [
-              0,
-              0,
-              210,
-              202
-            ],
-            "pivot": [
-              106,
-              102
-            ],
-            "attach": {
-              "head": [
-                164,
-                26
-              ],
-              "legFN": [
-                144,
-                98
-              ],
-              "legFF": [
-                182,
-                92
-              ],
-              "legBN": [
-                40,
-                128
-              ],
-              "legBF": [
-                72,
-                121
-              ],
-              "tail": [
-                30,
-                92
-              ],
-              "ribbon": [
-                164,
-                44
-              ]
-            }
-          },
-          "torso-lie": {
-            "rect": [
-              1188,
-              204,
-              290,
-              118
-            ],
-            "pivot": [
-              146,
-              60
-            ],
-            "attach": {
-              "head": [
-                226,
-                16
-              ],
-              "legFN": [
-                200,
-                76
-              ],
-              "legFF": [
-                252,
-                70
-              ],
-              "legBN": [
-                56,
-                66
-              ],
-              "legBF": [
-                98,
-                60
-              ],
-              "tail": [
-                18,
-                52
-              ],
-              "ribbon": [
-                226,
-                26
-              ]
-            }
-          },
-          "torso-belly-up": {
-            "rect": [
-              448,
-              0,
-              268,
-              166
-            ],
-            "pivot": [
-              134,
-              84
-            ],
-            "attach": {
-              "head": [
-                210,
-                22
-              ],
-              "legFN": [
-                184,
-                108
-              ],
-              "legFF": [
-                234,
-                100
-              ],
-              "legBN": [
-                50,
-                92
-              ],
-              "legBF": [
-                92,
-                84
-              ],
-              "tail": [
-                14,
-                66
-              ],
-              "ribbon": [
-                210,
-                36
-              ]
-            }
-          },
-          "torso-curl": {
-            "rect": [
-              212,
-              0,
-              234,
-              170
-            ],
-            "pivot": [
-              118,
-              86
-            ],
-            "attach": {
-              "head": [
-                182,
-                22
-              ],
-              "legFN": [
-                162,
-                110
-              ],
-              "legFF": [
-                204,
-                102
-              ],
-              "legBN": [
-                44,
-                96
-              ],
-              "legBF": [
-                80,
-                86
-              ],
-              "tail": [
-                12,
-                68
-              ],
-              "ribbon": [
-                182,
-                38
-              ]
-            }
-          },
-          "legF-stand": {
-            "rect": [
-              344,
-              204,
-              68,
-              138
-            ],
-            "pivot": [
-              30,
-              34
-            ]
-          },
-          "legF-step-forward": {
-            "rect": [
-              1574,
-              0,
-              122,
-              154
-            ],
-            "pivot": [
-              40,
-              40
-            ]
-          },
-          "legF-step-back": {
-            "rect": [
-              1698,
-              0,
-              122,
-              154
-            ],
-            "pivot": [
-              78,
-              40
-            ]
-          },
-          "legF-fold": {
-            "rect": [
-              258,
-              360,
-              110,
-              80
-            ],
-            "pivot": [
-              28,
-              28
-            ]
-          },
-          "legF-raised": {
-            "rect": [
-              944,
-              204,
-              120,
-              126
-            ],
-            "pivot": [
-              28,
-              64
-            ]
-          },
-          "legF-bow": {
-            "rect": [
-              568,
-              360,
-              156,
-              64
-            ],
-            "pivot": [
-              32,
-              32
-            ]
-          },
-          "legF-stand-far": {
-            "rect": [
-              414,
-              204,
-              68,
-              138
-            ],
-            "pivot": [
-              30,
-              34
-            ]
-          },
-          "legF-step-forward-far": {
-            "rect": [
-              1822,
-              0,
-              122,
-              154
-            ],
-            "pivot": [
-              40,
-              40
-            ]
-          },
-          "legF-step-back-far": {
-            "rect": [
-              0,
-              204,
-              122,
-              154
-            ],
-            "pivot": [
-              78,
-              40
-            ]
-          },
-          "legF-fold-far": {
-            "rect": [
-              370,
-              360,
-              110,
-              80
-            ],
-            "pivot": [
-              28,
-              28
-            ]
-          },
-          "legF-raised-far": {
-            "rect": [
-              1066,
-              204,
-              120,
-              126
-            ],
-            "pivot": [
-              28,
-              64
-            ]
-          },
-          "legF-bow-far": {
-            "rect": [
-              726,
-              360,
-              156,
-              64
-            ],
-            "pivot": [
-              32,
-              32
-            ]
-          },
-          "legB-stand": {
-            "rect": [
-              484,
-              204,
-              92,
-              138
-            ],
-            "pivot": [
-              42,
-              34
-            ]
-          },
-          "legB-step-forward": {
-            "rect": [
-              990,
-              0,
-              144,
-              164
-            ],
-            "pivot": [
-              46,
-              42
-            ]
-          },
-          "legB-step-back": {
-            "rect": [
-              1136,
-              0,
-              144,
-              164
-            ],
-            "pivot": [
-              92,
-              42
-            ]
-          },
-          "legB-sit": {
-            "rect": [
-              1574,
-              204,
-              138,
-              110
-            ],
-            "pivot": [
-              74,
-              36
-            ]
-          },
-          "legB-scratch": {
-            "rect": [
-              672,
-              204,
-              134,
-              130
-            ],
-            "pivot": [
-              50,
-              42
-            ]
-          },
-          "legB-up": {
-            "rect": [
-              124,
-              204,
-              108,
-              148
-            ],
-            "pivot": [
-              34,
-              108
-            ]
-          },
-          "legB-stand-far": {
-            "rect": [
-              578,
-              204,
-              92,
-              138
-            ],
-            "pivot": [
-              42,
-              34
-            ]
-          },
-          "legB-step-forward-far": {
-            "rect": [
-              1282,
-              0,
-              144,
-              164
-            ],
-            "pivot": [
-              46,
-              42
-            ]
-          },
-          "legB-step-back-far": {
-            "rect": [
-              1428,
-              0,
-              144,
-              164
-            ],
-            "pivot": [
-              92,
-              42
-            ]
-          },
-          "legB-sit-far": {
-            "rect": [
-              1714,
-              204,
-              138,
-              110
-            ],
-            "pivot": [
-              74,
-              36
-            ]
-          },
-          "legB-scratch-far": {
-            "rect": [
-              808,
-              204,
-              134,
-              130
-            ],
-            "pivot": [
-              50,
-              42
-            ]
-          },
-          "legB-up-far": {
-            "rect": [
-              234,
-              204,
-              108,
-              148
-            ],
-            "pivot": [
-              34,
-              108
-            ]
-          },
-          "tail-up": {
-            "rect": [
-              884,
-              360,
-              70,
-              56
-            ],
-            "pivot": [
-              60,
-              24
-            ]
-          },
-          "tail-down": {
-            "rect": [
-              0,
-              360,
-              90,
-              88
-            ],
-            "pivot": [
-              66,
-              48
-            ]
-          },
-          "tail-wag-a": {
-            "rect": [
-              92,
-              360,
-              90,
-              86
-            ],
-            "pivot": [
-              76,
-              48
-            ]
-          },
-          "tail-wag-b": {
-            "rect": [
-              482,
-              360,
-              84,
-              76
-            ],
-            "pivot": [
-              66,
-              38
-            ]
-          },
-          "tail-tucked": {
-            "rect": [
-              184,
-              360,
-              72,
-              82
-            ],
-            "pivot": [
-              56,
-              46
-            ]
-          },
-          "tail-stub": {
-            "rect": [
-              956,
-              360,
-              70,
-              56
-            ],
-            "pivot": [
-              60,
-              30
-            ]
-          },
-          "ribbon": {
-            "rect": [
-              1854,
-              204,
-              162,
-              90
-            ],
-            "pivot": [
-              80,
-              40
-            ]
-          },
-          "ear-flop": {
-            "rect": [
-              1480,
-              204,
-              92,
-              112
-            ],
-            "pivot": [
-              30,
-              18
-            ]
-          }
-        },
-        "pixelRatio": 2
-      }
+ "version": 1,
+ "teo": {
+  "newborn": {
+   "modelSheet": {
+    "file": "teo/newborn/model-sheet.webp",
+    "grid": [
+     4,
+     2
+    ],
+    "cell": [
+     512,
+     512
+    ],
+    "order": [
+     "side",
+     "three-quarter",
+     "front",
+     "back",
+     "sit",
+     "lie",
+     "sleep-curl",
+     "head-front"
+    ]
+   },
+   "headsCore": {
+    "file": "teo/newborn/heads-core.webp",
+    "grid": [
+     4,
+     3
+    ],
+    "cell": [
+     360,
+     360
+    ],
+    "order": [
+     "joy",
+     "laugh",
+     "surprise",
+     "curiosity",
+     "sadness",
+     "guilt",
+     "fear",
+     "drowsy",
+     "sleep",
+     "bark",
+     "beg",
+     "pet"
+    ],
+    "neck": [
+     [
+      156,
+      272
+     ],
+     [
+      156,
+      271
+     ],
+     [
+      156,
+      270
+     ],
+     [
+      156,
+      284
+     ],
+     [
+      156,
+      274
+     ],
+     [
+      156,
+      273
+     ],
+     [
+      156,
+      273
+     ],
+     [
+      156,
+      272
+     ],
+     [
+      156,
+      271
+     ],
+     [
+      156,
+      271
+     ],
+     [
+      156,
+      277
+     ],
+     [
+      156,
+      269
+     ]
+    ],
+    "mouth": [
+     [
+      264,
+      248
+     ],
+     [
+      249,
+      247
+     ],
+     [
+      270,
+      261
+     ],
+     [
+      270,
+      210
+     ],
+     [
+      261,
+      258
+     ],
+     [
+      258,
+      275
+     ],
+     [
+      246,
+      247
+     ],
+     [
+      264,
+      258
+     ],
+     [
+      279,
+      271
+     ],
+     [
+      267,
+      232
+     ],
+     [
+      264,
+      210
+     ],
+     [
+      246,
+      223
+     ]
+    ],
+    "scale": 0.4
+   },
+   "headsExtra": {
+    "file": "teo/newborn/heads-extra.webp",
+    "grid": [
+     4,
+     3
+    ],
+    "cell": [
+     360,
+     360
+    ],
+    "order": [
+     "sick",
+     "refuse",
+     "wet",
+     "lick",
+     "eat-a",
+     "eat-b",
+     "drink-a",
+     "drink-b",
+     "brush-a",
+     "brush-b",
+     "yawn",
+     "cry"
+    ],
+    "neck": [
+     [
+      156,
+      275
+     ],
+     [
+      156,
+      282
+     ],
+     [
+      156,
+      249
+     ],
+     [
+      156,
+      275
+     ],
+     [
+      156,
+      259
+     ],
+     [
+      156,
+      281
+     ],
+     [
+      162,
+      254
+     ],
+     [
+      156,
+      254
+     ],
+     [
+      156,
+      278
+     ],
+     [
+      156,
+      277
+     ],
+     [
+      156,
+      286
+     ],
+     [
+      156,
+      274
+     ]
+    ],
+    "mouth": [
+     [
+      261,
+      257
+     ],
+     [
+      300,
+      202
+     ],
+     [
+      270,
+      231
+     ],
+     [
+      273,
+      248
+     ],
+     [
+      246,
+      274
+     ],
+     [
+      267,
+      266
+     ],
+     [
+      246,
+      261
+     ],
+     [
+      264,
+      265
+     ],
+     [
+      246,
+      247
+     ],
+     [
+      267,
+      268
+     ],
+     [
+      234,
+      238
+     ],
+     [
+      261,
+      261
+     ]
+    ],
+    "scale": 0.4
+   },
+   "headsBlink": {
+    "file": "teo/newborn/heads-blink.webp",
+    "grid": [
+     4,
+     3
+    ],
+    "cell": [
+     360,
+     360
+    ],
+    "order": [
+     "joy",
+     "curiosity",
+     "surprise",
+     "sadness",
+     "guilt",
+     "fear",
+     "bark",
+     "beg",
+     "lick",
+     "refuse",
+     "wet",
+     "cry"
+    ],
+    "neck": [
+     [
+      156,
+      278
+     ],
+     [
+      156,
+      288
+     ],
+     [
+      156,
+      275
+     ],
+     [
+      156,
+      277
+     ],
+     [
+      156,
+      280
+     ],
+     [
+      156,
+      275
+     ],
+     [
+      156,
+      271
+     ],
+     [
+      156,
+      275
+     ],
+     [
+      156,
+      274
+     ],
+     [
+      156,
+      281
+     ],
+     [
+      157,
+      283
+     ],
+     [
+      156,
+      275
+     ]
+    ],
+    "mouth": [
+     [
+      255,
+      243
+     ],
+     [
+      294,
+      206
+     ],
+     [
+      234,
+      259
+     ],
+     [
+      234,
+      270
+     ],
+     [
+      249,
+      287
+     ],
+     [
+      243,
+      255
+     ],
+     [
+      264,
+      238
+     ],
+     [
+      234,
+      207
+     ],
+     [
+      258,
+      256
+     ],
+     [
+      291,
+      209
+     ],
+     [
+      264,
+      236
+     ],
+     [
+      249,
+      259
+     ]
+    ],
+    "scale": 0.4,
+    "unused": true
+   },
+   "acts": {
+    "roll": {
+     "file": "teo/newborn/act-roll.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "shake": {
+     "file": "teo/newborn/act-shake.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 14,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "crawl": {
+     "file": "teo/newborn/act-crawl.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "sleep-curl": {
+     "file": "teo/newborn/act-sleep-curl.webp",
+     "grid": [
+      2,
+      1
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 2,
+     "fps": 1,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "lie-sick": {
+     "file": "teo/newborn/act-lie-sick.webp",
+     "grid": [
+      2,
+      1
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 2,
+     "fps": 1,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "bath-sit": {
+     "file": "teo/newborn/act-bath-sit.webp",
+     "grid": [
+      2,
+      1
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 2,
+     "fps": 3,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "bow": {
+     "file": "teo/newborn/act-bow.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
     }
+   },
+   "body": {
+    "file": "teo/newborn/body.webp",
+    "parts": {
+     "torso-stand": {
+      "rect": [
+       718,
+       0,
+       270,
+       164
+      ],
+      "pivot": [
+       136,
+       82
+      ],
+      "attach": {
+       "head": [
+        210,
+        22
+       ],
+       "legFN": [
+        186,
+        106
+       ],
+       "legFF": [
+        234,
+        98
+       ],
+       "legBN": [
+        52,
+        92
+       ],
+       "legBF": [
+        92,
+        84
+       ],
+       "tail": [
+        14,
+        66
+       ],
+       "ribbon": [
+        210,
+        36
+       ]
+      }
+     },
+     "torso-sit": {
+      "rect": [
+       0,
+       0,
+       210,
+       202
+      ],
+      "pivot": [
+       106,
+       102
+      ],
+      "attach": {
+       "head": [
+        164,
+        26
+       ],
+       "legFN": [
+        144,
+        98
+       ],
+       "legFF": [
+        182,
+        92
+       ],
+       "legBN": [
+        40,
+        128
+       ],
+       "legBF": [
+        72,
+        121
+       ],
+       "tail": [
+        30,
+        92
+       ],
+       "ribbon": [
+        164,
+        44
+       ]
+      }
+     },
+     "torso-lie": {
+      "rect": [
+       1188,
+       204,
+       290,
+       118
+      ],
+      "pivot": [
+       146,
+       60
+      ],
+      "attach": {
+       "head": [
+        226,
+        16
+       ],
+       "legFN": [
+        200,
+        76
+       ],
+       "legFF": [
+        252,
+        70
+       ],
+       "legBN": [
+        56,
+        66
+       ],
+       "legBF": [
+        98,
+        60
+       ],
+       "tail": [
+        18,
+        52
+       ],
+       "ribbon": [
+        226,
+        26
+       ]
+      }
+     },
+     "torso-belly-up": {
+      "rect": [
+       448,
+       0,
+       268,
+       166
+      ],
+      "pivot": [
+       134,
+       84
+      ],
+      "attach": {
+       "head": [
+        210,
+        22
+       ],
+       "legFN": [
+        184,
+        108
+       ],
+       "legFF": [
+        234,
+        100
+       ],
+       "legBN": [
+        50,
+        92
+       ],
+       "legBF": [
+        92,
+        84
+       ],
+       "tail": [
+        14,
+        66
+       ],
+       "ribbon": [
+        210,
+        36
+       ]
+      }
+     },
+     "torso-curl": {
+      "rect": [
+       212,
+       0,
+       234,
+       170
+      ],
+      "pivot": [
+       118,
+       86
+      ],
+      "attach": {
+       "head": [
+        182,
+        22
+       ],
+       "legFN": [
+        162,
+        110
+       ],
+       "legFF": [
+        204,
+        102
+       ],
+       "legBN": [
+        44,
+        96
+       ],
+       "legBF": [
+        80,
+        86
+       ],
+       "tail": [
+        12,
+        68
+       ],
+       "ribbon": [
+        182,
+        38
+       ]
+      }
+     },
+     "legF-stand": {
+      "rect": [
+       344,
+       204,
+       68,
+       138
+      ],
+      "pivot": [
+       30,
+       34
+      ]
+     },
+     "legF-step-forward": {
+      "rect": [
+       1574,
+       0,
+       122,
+       154
+      ],
+      "pivot": [
+       40,
+       40
+      ]
+     },
+     "legF-step-back": {
+      "rect": [
+       1698,
+       0,
+       122,
+       154
+      ],
+      "pivot": [
+       78,
+       40
+      ]
+     },
+     "legF-fold": {
+      "rect": [
+       258,
+       360,
+       110,
+       80
+      ],
+      "pivot": [
+       28,
+       28
+      ]
+     },
+     "legF-raised": {
+      "rect": [
+       944,
+       204,
+       120,
+       126
+      ],
+      "pivot": [
+       28,
+       64
+      ]
+     },
+     "legF-bow": {
+      "rect": [
+       568,
+       360,
+       156,
+       64
+      ],
+      "pivot": [
+       32,
+       32
+      ]
+     },
+     "legF-stand-far": {
+      "rect": [
+       414,
+       204,
+       68,
+       138
+      ],
+      "pivot": [
+       30,
+       34
+      ]
+     },
+     "legF-step-forward-far": {
+      "rect": [
+       1822,
+       0,
+       122,
+       154
+      ],
+      "pivot": [
+       40,
+       40
+      ]
+     },
+     "legF-step-back-far": {
+      "rect": [
+       0,
+       204,
+       122,
+       154
+      ],
+      "pivot": [
+       78,
+       40
+      ]
+     },
+     "legF-fold-far": {
+      "rect": [
+       370,
+       360,
+       110,
+       80
+      ],
+      "pivot": [
+       28,
+       28
+      ]
+     },
+     "legF-raised-far": {
+      "rect": [
+       1066,
+       204,
+       120,
+       126
+      ],
+      "pivot": [
+       28,
+       64
+      ]
+     },
+     "legF-bow-far": {
+      "rect": [
+       726,
+       360,
+       156,
+       64
+      ],
+      "pivot": [
+       32,
+       32
+      ]
+     },
+     "legB-stand": {
+      "rect": [
+       484,
+       204,
+       92,
+       138
+      ],
+      "pivot": [
+       42,
+       34
+      ]
+     },
+     "legB-step-forward": {
+      "rect": [
+       990,
+       0,
+       144,
+       164
+      ],
+      "pivot": [
+       46,
+       42
+      ]
+     },
+     "legB-step-back": {
+      "rect": [
+       1136,
+       0,
+       144,
+       164
+      ],
+      "pivot": [
+       92,
+       42
+      ]
+     },
+     "legB-sit": {
+      "rect": [
+       1574,
+       204,
+       138,
+       110
+      ],
+      "pivot": [
+       74,
+       36
+      ]
+     },
+     "legB-scratch": {
+      "rect": [
+       672,
+       204,
+       134,
+       130
+      ],
+      "pivot": [
+       50,
+       42
+      ]
+     },
+     "legB-up": {
+      "rect": [
+       124,
+       204,
+       108,
+       148
+      ],
+      "pivot": [
+       34,
+       108
+      ]
+     },
+     "legB-stand-far": {
+      "rect": [
+       578,
+       204,
+       92,
+       138
+      ],
+      "pivot": [
+       42,
+       34
+      ]
+     },
+     "legB-step-forward-far": {
+      "rect": [
+       1282,
+       0,
+       144,
+       164
+      ],
+      "pivot": [
+       46,
+       42
+      ]
+     },
+     "legB-step-back-far": {
+      "rect": [
+       1428,
+       0,
+       144,
+       164
+      ],
+      "pivot": [
+       92,
+       42
+      ]
+     },
+     "legB-sit-far": {
+      "rect": [
+       1714,
+       204,
+       138,
+       110
+      ],
+      "pivot": [
+       74,
+       36
+      ]
+     },
+     "legB-scratch-far": {
+      "rect": [
+       808,
+       204,
+       134,
+       130
+      ],
+      "pivot": [
+       50,
+       42
+      ]
+     },
+     "legB-up-far": {
+      "rect": [
+       234,
+       204,
+       108,
+       148
+      ],
+      "pivot": [
+       34,
+       108
+      ]
+     },
+     "tail-up": {
+      "rect": [
+       884,
+       360,
+       70,
+       56
+      ],
+      "pivot": [
+       60,
+       24
+      ]
+     },
+     "tail-down": {
+      "rect": [
+       0,
+       360,
+       90,
+       88
+      ],
+      "pivot": [
+       66,
+       48
+      ]
+     },
+     "tail-wag-a": {
+      "rect": [
+       92,
+       360,
+       90,
+       86
+      ],
+      "pivot": [
+       76,
+       48
+      ]
+     },
+     "tail-wag-b": {
+      "rect": [
+       482,
+       360,
+       84,
+       76
+      ],
+      "pivot": [
+       66,
+       38
+      ]
+     },
+     "tail-tucked": {
+      "rect": [
+       184,
+       360,
+       72,
+       82
+      ],
+      "pivot": [
+       56,
+       46
+      ]
+     },
+     "tail-stub": {
+      "rect": [
+       956,
+       360,
+       70,
+       56
+      ],
+      "pivot": [
+       60,
+       30
+      ]
+     },
+     "ribbon": {
+      "rect": [
+       1854,
+       204,
+       162,
+       90
+      ],
+      "pivot": [
+       80,
+       40
+      ]
+     },
+     "ear-flop": {
+      "rect": [
+       1480,
+       204,
+       92,
+       112
+      ],
+      "pivot": [
+       30,
+       18
+      ]
+     }
+    },
+    "pixelRatio": 2
+   }
+  }
+ },
+ "rooms": {
+  "kitchen": {
+   "day": "rooms/kitchen-day.webp",
+   "floor": {
+    "farY": 0.61,
+    "nearY": 0.94,
+    "farScale": 0.72,
+    "nearScale": 1.14
+   },
+   "cozy": {
+    "floor": {
+     "farY": 0.57,
+     "nearY": 0.92,
+     "farScale": 0.72,
+     "nearScale": 1.14
+    },
+    "preview": {
+     "day": "rooms/kitchen-cozy-day-preview.webp",
+     "night": "rooms/kitchen-cozy-night-preview.webp"
+    },
+    "thumbnail": {
+     "day": "rooms/kitchen-cozy-day-thumb.webp",
+     "night": "rooms/kitchen-cozy-night-thumb.webp"
+    },
+    "day": "rooms/kitchen-cozy-day.webp",
+    "night": "rooms/kitchen-cozy-night.webp"
+   }
   },
-  "rooms": {
-    "kitchen": {
-      "day": "rooms/kitchen-day.webp",
-      "floor": {
-        "farY": 0.61,
-        "nearY": 0.94,
-        "farScale": 0.72,
-        "nearScale": 1.14
-      },
-      "cozy": {
-        "floor": {
-          "farY": 0.57,
-          "nearY": 0.92,
-          "farScale": 0.72,
-          "nearScale": 1.14
-        },
-        "preview": {
-          "day": "rooms/kitchen-cozy-day-preview.webp",
-          "night": "rooms/kitchen-cozy-night-preview.webp"
-        },
-        "thumbnail": {
-          "day": "rooms/kitchen-cozy-day-thumb.webp",
-          "night": "rooms/kitchen-cozy-night-thumb.webp"
-        },
-        "day": "rooms/kitchen-cozy-day.webp",
-        "night": "rooms/kitchen-cozy-night.webp"
-      }
+  "main": {
+   "day": "rooms/main-day.webp",
+   "floor": {
+    "farY": 0.61,
+    "nearY": 0.94,
+    "farScale": 0.72,
+    "nearScale": 1.14
+   },
+   "cozy": {
+    "floor": {
+     "farY": 0.57,
+     "nearY": 0.92,
+     "farScale": 0.72,
+     "nearScale": 1.14
     },
-    "main": {
-      "day": "rooms/main-day.webp",
-      "floor": {
-        "farY": 0.61,
-        "nearY": 0.94,
-        "farScale": 0.72,
-        "nearScale": 1.14
-      },
-      "cozy": {
-        "floor": {
-          "farY": 0.57,
-          "nearY": 0.92,
-          "farScale": 0.72,
-          "nearScale": 1.14
-        },
-        "preview": {
-          "day": "rooms/main-cozy-day-preview.webp",
-          "night": "rooms/main-cozy-night-preview.webp"
-        },
-        "thumbnail": {
-          "day": "rooms/main-cozy-day-thumb.webp",
-          "night": "rooms/main-cozy-night-thumb.webp"
-        },
-        "day": "rooms/main-cozy-day.webp",
-        "night": "rooms/main-cozy-night.webp"
-      }
+    "preview": {
+     "day": "rooms/main-cozy-day-preview.webp",
+     "night": "rooms/main-cozy-night-preview.webp"
     },
-    "bath": {
-      "day": "rooms/bath-day.webp",
-      "floor": {
-        "farY": 0.61,
-        "nearY": 0.94,
-        "farScale": 0.72,
-        "nearScale": 1.14
-      },
-      "cozy": {
-        "floor": {
-          "farY": 0.57,
-          "nearY": 0.92,
-          "farScale": 0.72,
-          "nearScale": 1.14
-        },
-        "preview": {
-          "day": "rooms/bath-cozy-day-preview.webp",
-          "night": "rooms/bath-cozy-night-preview.webp"
-        },
-        "thumbnail": {
-          "day": "rooms/bath-cozy-day-thumb.webp",
-          "night": "rooms/bath-cozy-night-thumb.webp"
-        },
-        "day": "rooms/bath-cozy-day.webp",
-        "night": "rooms/bath-cozy-night.webp"
-      }
+    "thumbnail": {
+     "day": "rooms/main-cozy-day-thumb.webp",
+     "night": "rooms/main-cozy-night-thumb.webp"
+    },
+    "day": "rooms/main-cozy-day.webp",
+    "night": "rooms/main-cozy-night.webp"
+   }
+  },
+  "bath": {
+   "day": "rooms/bath-day.webp",
+   "floor": {
+    "farY": 0.61,
+    "nearY": 0.94,
+    "farScale": 0.72,
+    "nearScale": 1.14
+   },
+   "cozy": {
+    "floor": {
+     "farY": 0.57,
+     "nearY": 0.92,
+     "farScale": 0.72,
+     "nearScale": 1.14
+    },
+    "preview": {
+     "day": "rooms/bath-cozy-day-preview.webp",
+     "night": "rooms/bath-cozy-night-preview.webp"
+    },
+    "thumbnail": {
+     "day": "rooms/bath-cozy-day-thumb.webp",
+     "night": "rooms/bath-cozy-night-thumb.webp"
+    },
+    "day": "rooms/bath-cozy-day.webp",
+    "night": "rooms/bath-cozy-night.webp"
+   }
+  }
+ },
+ "world": {
+  "doorD": 0.7,
+  "spots": {
+   "kitchen": {
+    "food-bowl": {
+     "x": 0.15,
+     "d": 0.84,
+     "face": "right",
+     "look": "food-bowl"
+    },
+    "water-bowl": {
+     "x": 0.55,
+     "d": 0.84,
+     "face": "right",
+     "look": "water-bowl"
+    },
+    "window": {
+     "x": 0.18,
+     "d": 0.66,
+     "face": "left",
+     "look": "window"
+    },
+    "center": {
+     "x": 0.5,
+     "d": 0.76,
+     "face": "right",
+     "look": "player"
     }
-  },
-  "world": {
-    "doorD": 0.7,
-    "spots": {
-      "kitchen": {
-        "food-bowl": {
-          "x": 0.15,
-          "d": 0.84,
-          "face": "right",
-          "look": "food-bowl"
-        },
-        "water-bowl": {
-          "x": 0.55,
-          "d": 0.84,
-          "face": "right",
-          "look": "water-bowl"
-        },
-        "window": {
-          "x": 0.18,
-          "d": 0.66,
-          "face": "left",
-          "look": "window"
-        },
-        "center": {
-          "x": 0.5,
-          "d": 0.76,
-          "face": "right",
-          "look": "player"
-        }
-      },
-      "main": {
-        "bed": {
-          "x": 0.5,
-          "d": 0.76,
-          "face": "right",
-          "look": "player"
-        },
-        "toy-basket": {
-          "x": 0.35,
-          "d": 0.64,
-          "face": "left",
-          "look": "toy-basket"
-        },
-        "ball": {
-          "x": 0.64,
-          "d": 0.78,
-          "face": "right",
-          "look": "ball"
-        },
-        "window": {
-          "x": 0.5,
-          "d": 0.6,
-          "face": "right",
-          "look": "window"
-        },
-        "phone": {
-          "x": 0.62,
-          "d": 0.69,
-          "face": "right",
-          "look": "phone"
-        },
-        "door": {
-          "x": 0.12,
-          "d": 0.7,
-          "face": "left",
-          "look": "door"
-        },
-        "bag": {
-          "x": 0.51,
-          "d": 0.62,
-          "face": "right",
-          "look": "bag"
-        },
-        "center": {
-          "x": 0.6,
-          "d": 0.8,
-          "face": "right",
-          "look": "player"
-        }
-      },
-      "bath": {
-        "tub": {
-          "x": 0.405,
-          "d": 0.74,
-          "face": "right",
-          "look": "tub"
-        },
-        "sink": {
-          "x": 0.6,
-          "d": 0.63,
-          "face": "right",
-          "look": "sink"
-        },
-        "mat": {
-          "x": 0.59,
-          "d": 0.65,
-          "face": "right",
-          "look": "player"
-        },
-        "center": {
-          "x": 0.55,
-          "d": 0.92,
-          "face": "right",
-          "look": "player"
-        }
-      }
-    },
-    "props": {
-      "food-bowl": {
-        "room": "kitchen",
-        "x": 0.3,
-        "d": 0.85,
-        "scale": 0.55
-      },
-      "water-bowl": {
-        "room": "kitchen",
-        "x": 0.7,
-        "d": 0.85,
-        "scale": 0.55
-      },
-      "bed": {
-        "room": "main",
-        "x": 0.5,
-        "d": 0.8,
-        "scale": 0.7
-      },
-      "toy-basket": {
-        "room": "main",
-        "x": 0.21,
-        "d": 0.63,
-        "scale": 0.45
-      },
-      "phone": {
-        "room": "main",
-        "x": 0.76,
-        "d": 0.69,
-        "scale": 0.63
-      },
-      "bag": {
-        "room": "main",
-        "x": 0.64,
-        "d": 0.61,
-        "scale": 0.49
-      },
-      "window": {
-        "room": "main",
-        "x": 0.5,
-        "d": 0.28,
-        "scale": 1
-      },
-      "tub": {
-        "room": "bath",
-        "x": 0.405,
-        "d": 0.855,
-        "scale": 0.75
-      },
-      "sink": {
-        "room": "bath",
-        "x": 0.73,
-        "d": 0.61,
-        "scale": 0.77
-      },
-      "towel": {
-        "room": "bath",
-        "x": 0.56,
-        "d": 0.46,
-        "scale": 0.61
-      },
-      "shampoo": {
-        "room": "bath",
-        "x": 0.72,
-        "d": 0.855,
-        "scale": 0.65
-      }
-    }
-  },
-  "props": {
-    "bed-basket": {
-      "file": "props/bed-basket-cozy.webp",
-      "anchor": [
-        0.5,
-        1
-      ],
-      "room": "main",
-      "pos": [
-        0.5,
-        0.8116666666666668
-      ],
-      "scale": 0.7,
-      "worldId": "bed",
-      "pixelRatio": 2
-    },
-    "phone-table": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/phone-table.webp",
-      "room": "main",
-      "pos": [
-        0.76,
-        0.7111111111111111
-      ],
-      "scale": 0.63,
-      "worldId": "phone",
-      "pixelRatio": 2
-    },
-    "shop-bag": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/shop-bag.webp",
-      "room": "main",
-      "pos": [
-        0.64,
-        0.6376543209876543
-      ],
-      "scale": 0.49,
-      "worldId": "bag",
-      "pixelRatio": 2
+   },
+   "main": {
+    "bed": {
+     "x": 0.5,
+     "d": 0.76,
+     "face": "right",
+     "look": "player"
     },
     "toy-basket": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/toy-basket.webp",
-      "room": "main",
-      "pos": [
-        0.21,
-        0.6555555555555556
-      ],
-      "scale": 0.45,
-      "worldId": "toy-basket",
-      "pixelRatio": 2
+     "x": 0.35,
+     "d": 0.64,
+     "face": "left",
+     "look": "toy-basket"
+    },
+    "ball": {
+     "x": 0.64,
+     "d": 0.78,
+     "face": "right",
+     "look": "ball"
+    },
+    "window": {
+     "x": 0.5,
+     "d": 0.6,
+     "face": "right",
+     "look": "window"
+    },
+    "phone": {
+     "x": 0.62,
+     "d": 0.69,
+     "face": "right",
+     "look": "phone"
+    },
+    "door": {
+     "x": 0.12,
+     "d": 0.7,
+     "face": "left",
+     "look": "door"
+    },
+    "bag": {
+     "x": 0.51,
+     "d": 0.62,
+     "face": "right",
+     "look": "bag"
+    },
+    "center": {
+     "x": 0.6,
+     "d": 0.8,
+     "face": "right",
+     "look": "player"
+    }
+   },
+   "bath": {
+    "tub": {
+     "x": 0.405,
+     "d": 0.74,
+     "face": "right",
+     "look": "tub"
     },
     "sink": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/sink.webp",
-      "room": "bath",
-      "pos": [
-        0.73,
-        0.6376543209876543
-      ],
-      "scale": 0.77,
-      "worldId": "sink",
-      "pixelRatio": 2
+     "x": 0.6,
+     "d": 0.63,
+     "face": "right",
+     "look": "sink"
     },
-    "towel": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/towel.webp",
-      "room": "bath",
-      "pos": [
-        0.56,
-        0.5
-      ],
-      "scale": 0.61,
-      "worldId": "towel",
-      "pixelRatio": 2
+    "mat": {
+     "x": 0.59,
+     "d": 0.65,
+     "face": "right",
+     "look": "player"
     },
-    "shampoo": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/shampoo.webp",
-      "room": "bath",
-      "pos": [
-        0.72,
-        0.8623456790123457
-      ],
-      "scale": 0.65,
-      "worldId": "shampoo",
-      "pixelRatio": 2
-    },
-    "bowl-food-empty": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-food-empty.webp",
-      "room": "kitchen",
-      "pos": [
-        0.3,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "food-bowl",
-      "pixelRatio": 2
-    },
-    "bowl-food-half": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-food-half.webp",
-      "room": "kitchen",
-      "pos": [
-        0.3,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "food-bowl",
-      "pixelRatio": 2
-    },
-    "bowl-food-full": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-food-full.webp",
-      "room": "kitchen",
-      "pos": [
-        0.3,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "food-bowl",
-      "pixelRatio": 2
-    },
-    "bowl-water-empty": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-water-empty.webp",
-      "room": "kitchen",
-      "pos": [
-        0.7,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "water-bowl",
-      "pixelRatio": 2
-    },
-    "bowl-water-half": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-water-half.webp",
-      "room": "kitchen",
-      "pos": [
-        0.7,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "water-bowl",
-      "pixelRatio": 2
-    },
-    "bowl-water-full": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bowl-water-full.webp",
-      "room": "kitchen",
-      "pos": [
-        0.7,
-        0.8574074074074074
-      ],
-      "scale": 0.55,
-      "worldId": "water-bowl",
-      "pixelRatio": 2
-    },
-    "tub-front-empty": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-empty.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-back-empty": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-empty.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-front-water": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-water.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-back-water": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-water.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-front-foam": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-foam.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-back-foam": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-foam.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "toy-ball": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/toy-ball.webp",
-      "pixelRatio": 2
-    },
-    "lamp": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/lamp.webp",
-      "pixelRatio": 2
-    },
-    "bed-dog-pillow": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-dog-pillow.webp",
-      "pixelRatio": 2
-    },
-    "bed-basket-cozy": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-basket-cozy.webp",
-      "pos": [
-        0.5,
-        0.8116666666666668
-      ],
-      "scale": 0.7,
-      "worldId": "bed",
-      "pixelRatio": 2
-    },
-    "bed-basket-back": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-basket-back.webp",
-      "pixelRatio": 2
-    },
-    "bed-basket-front": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-basket-front.webp",
-      "pixelRatio": 2
-    },
-    "bed-dog-back": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-dog-back.webp",
-      "pixelRatio": 2
-    },
-    "bed-dog-front": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/bed-dog-front.webp",
-      "pixelRatio": 2
-    },
-    "tub-back-low": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-low.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-front-low": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-low.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-back-mid": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-mid.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-front-mid": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-mid.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-back-full": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-back-full.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "tub-front-full": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/tub-front-full.webp",
-      "room": "bath",
-      "pos": [
-        0.405,
-        0.8623456790123457
-      ],
-      "scale": 0.75,
-      "worldId": "tub",
-      "pixelRatio": 2
-    },
-    "window-main-day": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/window-main-day.webp",
-      "pixelRatio": 2
-    },
-    "window-main-night": {
-      "anchor": [
-        0.5,
-        1
-      ],
-      "file": "props/window-main-night.webp",
-      "pixelRatio": 2
+    "center": {
+     "x": 0.55,
+     "d": 0.92,
+     "face": "right",
+     "look": "player"
     }
+   }
   },
-  "icons": {},
-  "fx": {},
-  "match3": {}
+  "props": {
+   "food-bowl": {
+    "room": "kitchen",
+    "x": 0.3,
+    "d": 0.85,
+    "scale": 0.55
+   },
+   "water-bowl": {
+    "room": "kitchen",
+    "x": 0.7,
+    "d": 0.85,
+    "scale": 0.55
+   },
+   "bed": {
+    "room": "main",
+    "x": 0.5,
+    "d": 0.8,
+    "scale": 0.7
+   },
+   "toy-basket": {
+    "room": "main",
+    "x": 0.21,
+    "d": 0.63,
+    "scale": 0.45
+   },
+   "phone": {
+    "room": "main",
+    "x": 0.76,
+    "d": 0.69,
+    "scale": 0.63
+   },
+   "bag": {
+    "room": "main",
+    "x": 0.64,
+    "d": 0.61,
+    "scale": 0.49
+   },
+   "window": {
+    "room": "main",
+    "x": 0.5,
+    "d": 0.28,
+    "scale": 1
+   },
+   "tub": {
+    "room": "bath",
+    "x": 0.405,
+    "d": 0.855,
+    "scale": 0.75
+   },
+   "sink": {
+    "room": "bath",
+    "x": 0.73,
+    "d": 0.61,
+    "scale": 0.77
+   },
+   "towel": {
+    "room": "bath",
+    "x": 0.56,
+    "d": 0.46,
+    "scale": 0.61
+   },
+   "shampoo": {
+    "room": "bath",
+    "x": 0.72,
+    "d": 0.855,
+    "scale": 0.65
+   }
+  }
+ },
+ "props": {
+  "bed-basket": {
+   "file": "props/bed-basket-cozy.webp",
+   "anchor": [
+    0.5,
+    1
+   ],
+   "room": "main",
+   "pos": [
+    0.5,
+    0.8116666666666668
+   ],
+   "scale": 0.95,
+   "worldId": "bed",
+   "pixelRatio": 2
+  },
+  "phone-table": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/phone-table.webp",
+   "room": "main",
+   "pos": [
+    0.76,
+    0.7111111111111111
+   ],
+   "scale": 0.63,
+   "worldId": "phone",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "shop-bag": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/shop-bag.webp",
+   "room": "main",
+   "pos": [
+    0.64,
+    0.6376543209876543
+   ],
+   "scale": 0.49,
+   "worldId": "bag",
+   "pixelRatio": 2,
+   "wFrac": 0.25
+  },
+  "toy-basket": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/toy-basket.webp",
+   "room": "main",
+   "pos": [
+    0.21,
+    0.6555555555555556
+   ],
+   "scale": 0.45,
+   "worldId": "toy-basket",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "sink": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/sink.webp",
+   "room": "bath",
+   "pos": [
+    0.73,
+    0.6376543209876543
+   ],
+   "scale": 0.77,
+   "worldId": "sink",
+   "pixelRatio": 2,
+   "wFrac": 0.4
+  },
+  "towel": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/towel.webp",
+   "room": "bath",
+   "pos": [
+    0.56,
+    0.5
+   ],
+   "scale": 0.61,
+   "worldId": "towel",
+   "pixelRatio": 2,
+   "wFrac": 0.17
+  },
+  "shampoo": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/shampoo.webp",
+   "room": "bath",
+   "pos": [
+    0.72,
+    0.8623456790123457
+   ],
+   "scale": 0.65,
+   "worldId": "shampoo",
+   "pixelRatio": 2,
+   "wFrac": 0.13
+  },
+  "bowl-food-empty": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-food-empty.webp",
+   "room": "kitchen",
+   "pos": [
+    0.3,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "food-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "bowl-food-half": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-food-half.webp",
+   "room": "kitchen",
+   "pos": [
+    0.3,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "food-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "bowl-food-full": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-food-full.webp",
+   "room": "kitchen",
+   "pos": [
+    0.3,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "food-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "bowl-water-empty": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-water-empty.webp",
+   "room": "kitchen",
+   "pos": [
+    0.7,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "water-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "bowl-water-half": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-water-half.webp",
+   "room": "kitchen",
+   "pos": [
+    0.7,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "water-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "bowl-water-full": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bowl-water-full.webp",
+   "room": "kitchen",
+   "pos": [
+    0.7,
+    0.8574074074074074
+   ],
+   "scale": 0.8,
+   "worldId": "water-bowl",
+   "pixelRatio": 2,
+   "wFrac": 0.3
+  },
+  "tub-front-empty": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-empty.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-back-empty": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-empty.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-front-water": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-water.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-back-water": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-water.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-front-foam": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-foam.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-back-foam": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-foam.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "toy-ball": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/toy-ball.webp",
+   "pixelRatio": 2
+  },
+  "lamp": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/lamp.webp",
+   "pixelRatio": 2
+  },
+  "bed-dog-pillow": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-dog-pillow.webp",
+   "pixelRatio": 2
+  },
+  "bed-basket-cozy": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-basket-cozy.webp",
+   "pos": [
+    0.5,
+    0.8116666666666668
+   ],
+   "scale": 0.95,
+   "worldId": "bed",
+   "pixelRatio": 2
+  },
+  "bed-basket-back": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-basket-back.webp",
+   "pixelRatio": 2
+  },
+  "bed-basket-front": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-basket-front.webp",
+   "pixelRatio": 2
+  },
+  "bed-dog-back": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-dog-back.webp",
+   "pixelRatio": 2
+  },
+  "bed-dog-front": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/bed-dog-front.webp",
+   "pixelRatio": 2
+  },
+  "tub-back-low": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-low.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-front-low": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-low.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-back-mid": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-mid.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-front-mid": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-mid.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-back-full": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-back-full.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "tub-front-full": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/tub-front-full.webp",
+   "room": "bath",
+   "pos": [
+    0.405,
+    0.8623456790123457
+   ],
+   "scale": 0.75,
+   "worldId": "tub",
+   "pixelRatio": 2,
+   "wFrac": 0.8
+  },
+  "window-main-day": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/window-main-day.webp",
+   "pixelRatio": 2
+  },
+  "window-main-night": {
+   "anchor": [
+    0.5,
+    1
+   ],
+   "file": "props/window-main-night.webp",
+   "pixelRatio": 2
+  }
+ },
+ "icons": {},
+ "fx": {},
+ "match3": {}
 }

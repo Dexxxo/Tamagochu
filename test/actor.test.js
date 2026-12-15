@@ -525,3 +525,15 @@ test('react: короткая реакция, не прерывает сон и 
   assert.equal(A.react(a, R.reactionFor('combo'), T0, sv, ctx).actor, a)
   assert.equal(A.react(a, null, T0, v, ctx).actor, a)
 })
+
+test('frame отдаёт время и длительность текущего действия (для разовых цельных анимаций)', () => {
+  const v = vw(mk(1))
+  const a = A.create(T0)
+  a.step = { type: 'do', action: 'stretch', emotion: 'joy', ms: 1500 }
+  a.stepStart = T0 - 400
+  a.stepEnd = T0 + 1100
+  const f = A.frame(a, T0, v)
+  assert.equal(f.t, 400)
+  assert.equal(f.dur, 1500)
+  assert.equal(f.parts.act, 'bow')
+})
