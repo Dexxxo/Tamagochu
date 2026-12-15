@@ -55,7 +55,9 @@
   }
 
   // ---------- шаги ----------
-  const go = (room, where, mode, extra) => Object.assign({ type: 'go', room, where, mode: mode || 'walk' }, extra || {})
+  // в режиме веранды (TeoBrain.setStrip) весь дом это комната main
+  const rm = room => (B.strip && B.strip() ? 'main' : room)
+  const go = (room, where, mode, extra) => Object.assign({ type: 'go', room: rm(room), where, mode: mode || 'walk' }, extra || {})
   const doing = (action, emotion, ms, extra) => Object.assign({ type: 'do', action, emotion, ms }, extra || {})
 
   // Повторяющиеся кадры еды, питья и чистки: две мимики по очереди. props меняются на середине и в конце.
@@ -184,6 +186,7 @@
   const modeFor = (stage, rand, hot) => ((stage === 'puppy' || stage === 'teen' || stage === 'young') && (hot || rand() < 0.3) ? 'run' : 'walk')
 
   function atSpot(a, room, id) {
+    room = rm(room)
     const s = W.spot(room, id)
     return !!s && a.room === room && near(a, s.x, s.d)
   }

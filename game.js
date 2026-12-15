@@ -8,6 +8,8 @@
 
   const params = new URLSearchParams(location.search)
   const DEV = params.has('dev')
+  const OLD = params.has('old') // старая комната-прогулка вместо «трёх в ряд» (ничего не удалено)
+  let screen = null // игровой экран «три в ряд» (screen.js)
   const TZ = -new Date().getTimezoneOffset() // минуты от UTC
   let offset = 0 // сдвиг времени для проверки (только ?dev=1)
   const nowMs = () => Date.now() + offset
@@ -91,6 +93,7 @@
     else if (kind === 'brush') res = L.brush(state, now, TZ)
     else if (kind === 'bath') res = L.bath(state, now, TZ)
     else if (kind === 'pet') res = L.pet(state, now, TZ)
+    else if (kind === 'playToy') res = L.playToy(state, now, TZ)
     else if (kind === 'toggleSleep') res = L.toggleSleep(state, now, TZ)
     else if (kind === 'medicine') res = L.medicine(state, now, TZ)
     else if (kind === 'elixir') res = L.elixir(state, now, TZ)
@@ -98,9 +101,15 @@
     state = res.state
     view = L.view(state, now)
     if (!res.ok && TEXT[res.reason] && res.reason !== 'cooldown') toast(TEXT[res.reason])
-    const r = A.onCare(actor, kind, res, now, view, ctxFor())
-    actor = r.actor
-    handle(r.events)
+    if (kind === 'playToy') {
+      // игрушка из запаса: своей сцены у актора нет, Тео радуется как при поглаживании
+      const rule = res.ok ? R.reactionFor('care_pet') : null
+      if (rule) { const rr = A.react(actor, rule, now, view, ctxFor()); actor = rr.actor; handle(rr.events) }
+    } else {
+      const r = A.onCare(actor, kind, res, now, view, ctxFor())
+      actor = r.actor
+      handle(r.events)
+    }
     prevView = L.view(state, now)
     save()
   }
@@ -117,9 +126,11 @@
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId)
     const p = pt(e)
+    if (screen) { screen.pointer('down', p.x, p.y); return }
     drag = { x0: p.x, y0: p.y, t0: performance.now(), cam0: cam, moved: false, last: p.x, lastT: performance.now(), v: 0 }
   })
   canvas.addEventListener('pointermove', e => {
+    if (screen) { screen.pointer('move', e.clientX, e.clientY); return }
     if (!drag) return
     const p = pt(e)
     const dx = p.x - drag.x0
@@ -132,6 +143,7 @@
     }
   })
   function endDrag(e) {
+    if (screen) { screen.pointer('up', e.clientX, e.clientY); return }
     if (!drag) return
     const d = drag
     drag = null
@@ -141,7 +153,7 @@
     } else tapAt(e.clientX, e.clientY)
   }
   canvas.addEventListener('pointerup', endDrag)
-  canvas.addEventListener('pointercancel', () => { drag = null; camTarget = Math.max(0, Math.min(2, Math.round(cam))) })
+  canvas.addEventListener('pointercancel', () => { if (screen) { screen.pointer('cancel', 0, 0); return } drag = null; camTarget = Math.max(0, Math.min(2, Math.round(cam))) })
 
   function tapAt(px, py) {
     if (Math.abs(cam - Math.round(cam)) > 0.04) return
@@ -269,6 +281,19 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     W = window.innerWidth; H = window.innerHeight
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+    if (screen) screen.resize(W, H, safeInsets())
+  }
+  // вырез и жест-полоса: меряем через CSS env(), без них 0
+  function safeInsets() {
+    try {
+      const el = document.createElement('div')
+      el.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'
+      document.body.appendChild(el)
+      const cs = getComputedStyle(el)
+      const out = { safeTop: parseFloat(cs.paddingTop) || 0, safeBottom: parseFloat(cs.paddingBottom) || 0 }
+      el.remove()
+      return out
+    } catch (e) { return { safeTop: 0, safeBottom: 0 } }
   }
   window.addEventListener('resize', resize)
 
@@ -278,7 +303,14 @@
     // камера: пружина к цели
     if (!drag || !drag.moved) cam += (camTarget - cam) * 0.18
     if (Math.abs(camTarget - cam) < 0.001) cam = camTarget
-    if (assets) {
+    if (assets && screen) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const f = A.frame(actor, now, view)
+      screen.draw(ctx, now, { frame: f, view, stage: 'newborn', fx: fx.map(q => ({ t0: q.t0, icon: FX_ICON[q.name] })) })
+      if (view.sleeping || view.faded) { ctx.fillStyle = 'rgba(30,30,80,0.22)'; ctx.fillRect(0, 0, W, H) }
+      if (A.scene(view, now, TZ).tint === 'sick') { ctx.fillStyle = 'rgba(120,160,100,0.14)'; ctx.fillRect(0, 0, W, H) }
+      for (let i = fx.length - 1; i >= 0; i--) if (now - fx[i].t0 > 1400) fx.splice(i, 1)
+    } else if (assets) {
       const f = A.frame(actor, now, view)
       const sc = A.scene(view, now, TZ)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -304,11 +336,38 @@
     requestAnimationFrame(frame)
   }
 
+  // ---------- «три в ряд»: крючки экрана ----------
+  const STATION_CARE = { 'food-bowl': 'feed', 'water-bowl': 'drink', tub: 'bath', toys: 'playToy', bed: 'toggleSleep' }
+  function screenHooks() {
+    return {
+      getState: () => state,
+      setState: s => { state = s; view = L.view(state, nowMs()) },
+      now: nowMs, tz: () => TZ, save, toast,
+      onMove: res => {
+        const rules = R.forMove(res)
+        if (rules.length) { const rr = A.react(actor, rules[0], nowMs(), L.view(state, nowMs()), ctxFor()); actor = rr.actor; handle(rr.events) }
+      },
+      onLevelEnd: () => {}, // итог показывает карточка экрана
+      onStation: id => { const k = STATION_CARE[id]; if (k) care(k) },
+      onTeo: () => care('pet'),
+      onShop: () => openShop()
+    }
+  }
+
   // ---------- старт ----------
   async function start() {
     resize()
     assets = await RD.load('art/manifest.json')
     window.TeoWorld.configure(assets.manifest.world)
+    if (!OLD && window.TeoScreen && window.TeoLayout) {
+      // «три в ряд»: весь мир это одна веранда, станции — точки на её полу
+      window.TeoWorld.configure(window.TeoLayout.stripConfig())
+      window.TeoBrain.setStrip(true)
+      const art = await window.TeoScreen.loadArt(assets.manifest)
+      screen = window.TeoScreen.create({ assets, art, hooks: screenHooks() })
+      screen.resize(W, H, safeInsets())
+      screen.newLevel()
+    }
     const now = nowMs()
     step()
     const d = L.claimDaily(state, now, TZ)
@@ -318,7 +377,7 @@
     setInterval(() => { step(); save() }, 300)
     document.addEventListener('visibilitychange', () => { if (!document.hidden) step() })
     requestAnimationFrame(frame)
-    window.__teo = { get state() { return state }, get actor() { return actor }, get view() { return view }, get hits() { return hits }, care, doWant, get cam() { return cam }, set camTarget(v) { camTarget = v }, get game() { return game } }
+    window.__teo = { get state() { return state }, get actor() { return actor }, get view() { return view }, get hits() { return hits }, get screen() { return screen }, care, doWant, get cam() { return cam }, set camTarget(v) { camTarget = v }, get game() { return game } }
     if (DEV) devPanel()
   }
 

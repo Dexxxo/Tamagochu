@@ -60,6 +60,11 @@
   const BOOSTER_COINS = 2
   const COMBO_COINS = 2
   const START_COINS = 30
+  // Запас станций мира: что и сколько помещается, и сколько фишек нужно на одну единицу запаса.
+  const STOCK_CAP = { food: 8, water: 8, bubble: 3, toy: 5 }
+  const STOCK_PER = { food: 1, water: 1, bubble: 3, toy: 2 } // фишек на единицу
+  const HEART_FUN = 3, HEART_BOND = 0.5
+  const TOY_PLAY_FUN = 25
 
   const ALL_STAGES = STAGES.map(s => s.id)
   // kind: food | snack | water | care | medicine | elixir | toy | bed
@@ -133,6 +138,9 @@
       lastPet: 0,
       lastDaily: '',
       tileBank: 0,
+      stars: 0,
+      toyCharges: 0,
+      bank: { bubble: 0, toy: 0 }, // остатки фишек до целой единицы запаса
       bond: 50,
       lastGapMs: 0,
       lastGapAt: 0,
@@ -180,6 +188,12 @@
       lastPet: isNum(raw.lastPet) ? raw.lastPet : 0,
       lastDaily: typeof raw.lastDaily === 'string' ? raw.lastDaily : '',
       tileBank: isNum(raw.tileBank) && raw.tileBank >= 0 ? Math.floor(raw.tileBank) % TILES_PER_COIN : 0,
+      stars: isNum(raw.stars) && raw.stars >= 0 ? Math.floor(raw.stars) : 0,
+      toyCharges: isNum(raw.toyCharges) && raw.toyCharges >= 0 ? Math.min(STOCK_CAP.toy, Math.floor(raw.toyCharges)) : 0,
+      bank: {
+        bubble: raw.bank && isNum(raw.bank.bubble) && raw.bank.bubble >= 0 ? Math.floor(raw.bank.bubble) % STOCK_PER.bubble : 0,
+        toy: raw.bank && isNum(raw.bank.toy) && raw.bank.toy >= 0 ? Math.floor(raw.bank.toy) % STOCK_PER.toy : 0
+      },
       bond: isNum(raw.bond) ? clamp(raw.bond) : 50,
       lastGapMs: isNum(raw.lastGapMs) && raw.lastGapMs > 0 ? raw.lastGapMs : 0,
       lastGapAt: isNum(raw.lastGapAt) && raw.lastGapAt > 0 ? raw.lastGapAt : 0,
@@ -450,6 +464,68 @@
     return { state: s, coins }
   }
 
+  // ---------- запас станций мира ----------
+  const foodCount = s => Object.keys(s.items).reduce((n, id) => n + (ITEMS[id] && ITEMS[id].kind === 'food' ? s.items[id] : 0), 0)
+  const stockOf = s => ({ food: foodCount(s), water: s.items.water || 0, bubble: s.items.shampoo || 0, toy: s.toyCharges })
+
+  // Положить собранные за уровень ресурсы в станции. resources: { food, water, bubble, toy, heart, star } — число фишек.
+  // Лишнее, что не влезло в миску или ванночку, превращается в монеты (4 фишки = монета). Возвращает, что принято и что ушло в монеты.
+  function deposit(state, resources, now, tz) {
+    const s = prep(state, now, tz)
+    const res = resources && typeof resources === 'object' ? resources : {}
+    const n = k => (isNum(res[k]) && res[k] > 0 ? Math.floor(res[k]) : 0)
+    const accepted = { food: 0, water: 0, bubble: 0, toy: 0, heart: 0, star: 0 } // фишек
+    const over = { food: 0, water: 0, bubble: 0, toy: 0 } // фишек, которые не влезли
+    // еда и вода: фишка = порция
+    const foodFree = Math.max(0, STOCK_CAP.food - foodCount(s))
+    const food = Math.min(n('food'), foodFree)
+    if (food) s.items.porridge = (s.items.porridge || 0) + food
+    accepted.food = food; over.food = n('food') - food
+    const waterFree = Math.max(0, STOCK_CAP.water - (s.items.water || 0))
+    const water = Math.min(n('water'), waterFree)
+    if (water) s.items.water = (s.items.water || 0) + water
+    accepted.water = water; over.water = n('water') - water
+    // пузыри и мячи: несколько фишек = единица запаса, остаток копится в bank
+    for (const [k, store] of [['bubble', 'shampoo'], ['toy', null]]) {
+      let units = Math.floor((s.bank[k] + n(k)) / STOCK_PER[k])
+      let rest = (s.bank[k] + n(k)) % STOCK_PER[k]
+      const have = k === 'bubble' ? s.items.shampoo || 0 : s.toyCharges
+      const free = Math.max(0, STOCK_CAP[k] - have)
+      const take = Math.min(units, free)
+      if (take) { if (store) s.items[store] = have + take; else s.toyCharges = have + take }
+      if (take < units) { over[k] = (units - take) * STOCK_PER[k]; rest = 0 } // полный запас: остаток не копим
+      accepted[k] = n(k) - over[k]
+      s.bank[k] = rest
+    }
+    // сердечки радуют сразу, звёзды копятся на декор
+    const hearts = n('heart')
+    if (hearts) { applyFx(s, { fun: HEART_FUN * hearts }); bondUp(s, HEART_BOND * hearts) }
+    accepted.heart = hearts
+    const stars = n('star')
+    s.stars += stars
+    accepted.star = stars
+    // что не влезло, уходит в монеты
+    const overflow = over.food + over.water + over.bubble + over.toy
+    const total = s.tileBank + overflow
+    const coins = Math.floor(total / TILES_PER_COIN)
+    s.tileBank = total % TILES_PER_COIN
+    s.coins += coins
+    s.stats.coinsEarned += coins
+    return { state: s, ok: true, accepted, over, coins, stock: stockOf(s) }
+  }
+
+  // Поиграть с игрушкой из запаса: тратит одну зарядку.
+  function playToy(state, now, tz) {
+    const s = prep(state, now, tz)
+    if (s.faded) return fail(s, 'faded')
+    if (s.sleeping) return fail(s, 'sleeping')
+    if (!(s.toyCharges > 0)) return fail(s, 'none')
+    if (s.needs.fun >= 90) return fail(s, 'full')
+    s.toyCharges--
+    bondUp(s, 1)
+    return { state: s, ok: true, item: 'toy', delta: applyFx(s, { fun: TOY_PLAY_FUN, energy: -4 }) }
+  }
+
   function rewardLevel(state, movesLeft, now) {
     const s = normalize(state, now)
     const left = isNum(movesLeft) ? Math.max(0, Math.floor(movesLeft)) : 0
@@ -496,7 +572,10 @@
       bond: Math.round(s.bond),
       away: s.lastGapMs > 0 ? { ms: s.lastGapMs, at: s.lastGapAt } : null,
       items: Object.assign({}, s.items),
-      owned: Object.assign({}, s.owned)
+      owned: Object.assign({}, s.owned),
+      stock: stockOf(s),
+      stockCap: Object.assign({}, STOCK_CAP),
+      stars: s.stars
     }
   }
 
@@ -566,7 +645,7 @@
     stageOf, isNight, localDay, burnRate, phaseOf, LIFE_MS,
     newGame, normalize, tick,
     feed, drink, brush, bath, pet, toggleSleep, medicine, elixir, rename, greeted, bestFood,
-    buy, earn, rewardMove, rewardLevel, claimDaily,
+    buy, earn, rewardMove, rewardLevel, claimDaily, deposit, playToy, STOCK_CAP, STOCK_PER,
     view, shop, load, save
   })
 })

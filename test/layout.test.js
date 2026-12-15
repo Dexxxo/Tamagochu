@@ -82,3 +82,34 @@ test('ошибки: нулевой размер, поле другого раз�
   assert.equal(L.board.grid.w, 6 * L.board.step)
   assert.equal(L.board.grid.h, 8 * L.board.step)
 })
+
+test('stripConfig: мир веранды принимается TeoWorld целиком, Тео ходит к станциям', () => {
+  const W = require('../world.js'), A = require('../actor.js'), B = require('../brain.js'), Lf = require('../life.js')
+  const cfg = require('../layout.js').stripConfig()
+  const r = W.configure(cfg)
+  assert.equal(r.rejected, 0)
+  B.setStrip(true)
+  try {
+    const t0 = Date.UTC(2026, 11, 15, 12)
+    let st = Lf.newGame(t0)
+    st.needs.water = 5 // хочет пить: пойдёт к миске воды
+    let a = A.create(t0)
+    let now = t0
+    let rn = 0.3
+    const rand = () => (rn = (rn * 9301 + 49297) % 233280 / 233280)
+    const seenRooms = new Set()
+    let atBowl = false
+    for (let i = 0; i < 4000; i++) {
+      now += 100
+      st = Lf.tick(st, now, 0)
+      const view = Lf.view(st, now)
+      a = A.advance(a, now, view, { rand, viewRoom: 'main' }).actor
+      const f = A.frame(a, now, view)
+      seenRooms.add(f.room)
+      assert.ok(f.x >= 0 && f.x <= 1 && f.d >= 0 && f.d <= 1, 'в кадре')
+      if (Math.abs(f.x - 285 / 390) < 0.06 && Math.abs(f.d - 0.6) < 0.08) atBowl = true
+    }
+    assert.deepEqual([...seenRooms], ['main'])
+    assert.ok(atBowl, 'Тео дошёл до миски воды')
+  } finally { B.setStrip(false) }
+})
