@@ -13,9 +13,9 @@ const D = L.DAY
 const seq = (...v) => { let i = 0; return () => v[i++ % v.length] }
 const lcg = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
 
-function mk(days, patch) {
+function mk(_days, patch) { // первый параметр остался от времён со взрослением: Тео всегда новорождённый
   const s = L.newGame(T0)
-  s.ageMs = days * D
+  s.ageMs = 0
   s.needs = { food: 80, water: 80, fun: 80, energy: 90, clean: 80, teeth: 80 }
   if (patch) {
     const { needs, ...rest } = patch
@@ -117,9 +117,9 @@ test('actor: голодный идёт к миске и просит, малыш
   const s = mk(5, { needs: { food: 10 } })
   const v = vw(s)
   const ctx = { rand: lcg(1), viewRoom: 'main' }
-  const { a, events } = run(A.create(T0), T0, T0 + 15000, v, ctx)
+  const { a, events } = run(A.create(T0), T0, T0 + 40000, v, ctx)
   assert.equal(a.room, 'kitchen')
-  const f = A.frame(a, T0 + 15000, v)
+  const f = A.frame(a, T0 + 40000, v)
   assert.equal(f.action, 'ask')
   assert.equal(f.emotion, 'cry')
   assert.equal(f.bubble, 'food')
@@ -129,15 +129,15 @@ test('actor: голодный идёт к миске и просит, малыш
 })
 
 test('actor: кормление: идёт к миске, миска наполняется и пустеет, потом лижется', () => {
-  const s = mk(10, { needs: { food: 40 } }); s.items.kibble = 0; s.items.puppyfood = 2
-  const r = L.feed(s, 'puppyfood', T0)
+  const s = mk(10, { needs: { food: 40 } }); s.items.porridge = 2
+  const r = L.feed(s, 'porridge', T0)
   assert.equal(r.ok, true)
   const v = vw(r.state)
   const ctx = { rand: lcg(2), viewRoom: 'main' }
   let out = A.onCare(A.create(T0), 'feed', r, T0, v, ctx)
   let a = out.actor
   const events = [...out.events]
-  for (let t = T0 + 250; t <= T0 + 20000; t += 250) { const x = A.advance(a, t, v, ctx); a = x.actor; events.push(...x.events) }
+  for (let t = T0 + 250; t <= T0 + 70000; t += 250) { const x = A.advance(a, t, v, ctx); a = x.actor; events.push(...x.events) }
   const props = events.filter(e => e.type === 'prop' && e.id === 'food-bowl').map(e => e.state)
   assert.deepEqual(props, ['full', 'half', 'empty'])
   assert.ok(events.some(e => e.type === 'fx' && e.name === 'crumbs'))
@@ -145,22 +145,9 @@ test('actor: кормление: идёт к миске, миска наполн
   assert.equal(a.props['food-bowl'], 'empty')
 })
 
-test('actor: еда не по возрасту — обнюхал и отвернулся, кормить дальше нечем', () => {
-  const s = mk(1); s.items.meat = 1
-  const res = L.feed(s, 'meat', T0)
-  assert.equal(res.reason, 'not-for-age')
-  const v = vw(res.state)
-  const out = A.onCare(A.create(T0), 'feed', res, T0, v, { rand: lcg(3) })
-  let a = out.actor
-  const acts = new Set()
-  for (let t = T0; t <= T0 + 45000; t += 100) { const x = A.advance(a, t, v, { rand: lcg(3) }); a = x.actor; acts.add(A.frame(a, t, v).action) }
-  assert.ok(acts.has('refuse'))
-  assert.ok(acts.has('sniff'))
-})
-
 test('actor: нет товара или спит — ничего не рисуем', () => {
   const s = mk(10)
-  const none = L.feed(s, 'kibble', T0)
+  const none = L.feed(s, 'treat', T0)
   assert.equal(none.reason, 'none')
   const a = A.create(T0)
   const out = A.onCare(a, 'feed', none, T0, vw(s), { rand: lcg(1) })
@@ -179,7 +166,7 @@ test('actor: купание: вода, пена, отряхивание, мок�
   const seen = new Set()
   let wetSeen = false
   const bathRooms = new Set()
-  for (let t = T0 + 100; t <= T0 + 20000; t += 100) {
+  for (let t = T0 + 100; t <= T0 + 70000; t += 100) {
     const x = A.advance(a, t, v, ctx); a = x.actor; events.push(...x.events)
     const f = A.frame(a, t, v)
     seen.add(f.action)
@@ -190,8 +177,8 @@ test('actor: купание: вода, пена, отряхивание, мок�
   assert.deepEqual(events.filter(e => e.type === 'prop' && e.id === 'tub').map(e => e.state), ['water', 'foam', 'empty'])
   assert.ok(wetSeen)
   assert.deepEqual([...bathRooms], ['bath'])
-  const later = A.advance(a, T0 + 200000, v, ctx).actor
-  assert.equal(A.frame(later, T0 + 200000, v).wet, false)
+  const later = A.advance(a, T0 + 700000, v, ctx).actor
+  assert.equal(A.frame(later, T0 + 700000, v).wet, false)
 })
 
 test('actor: уложили спать: идёт к кровати, ложится, спит и остаётся спать', () => {
@@ -256,7 +243,7 @@ test('actor: идёт за игроком, привязанный чаще', () 
     let a = A.create(T0 + i, { seed: i })
     const v = vw(s)
     a = A.advance(a, T0 + i, v, { rand: lcg(100 + i), viewRoom: 'bath' }).actor
-    for (let t = T0 + i; t <= T0 + i + 15000; t += 250) a = A.advance(a, t, v, { rand: lcg(100 + i), viewRoom: 'bath' }).actor
+    for (let t = T0 + i; t <= T0 + i + 45000; t += 250) a = A.advance(a, t, v, { rand: lcg(100 + i), viewRoom: 'bath' }).actor
     if (a.room === 'bath') follows++
   }
   assert.ok(follows >= 8, 'follows=' + follows)
@@ -313,9 +300,13 @@ test('actor: касания: на Тео → pet; предметы → дейс�
   assert.equal(A.tap(a, { kind: 'teo' }, T0, vs, ctx).want, null)
   const call = A.tap(a, { kind: 'floor', room: 'main', x: 0.9, d: 0.9 }, T0, v, ctx)
   let b = call.actor
-  for (let t = T0; t <= T0 + 1000; t += 100) b = A.advance(b, t, v, ctx).actor
-  const arrived = A.frame(b, T0 + 1000, v)
-  const hiX = W.xLimits(v.stage.id)[1] // точка на полу подтягивается на экран, тело не уходит за край
+  let arrived = A.frame(b, T0, v)
+  for (let t = T0; t <= T0 + 20000; t += 100) { // новорождённый ползёт, поэтому ждём прихода
+    b = A.advance(b, t, v, ctx).actor
+    arrived = A.frame(b, t, v)
+    if (arrived.action === 'wag') break
+  }
+  const hiX = W.xLimits('newborn')[1] // точка на полу подтягивается на экран, тело не уходит за край
   assert.ok(Math.abs(arrived.x - hiX) < 0.02 && Math.abs(arrived.d - 0.9) < 0.02, JSON.stringify([arrived.x, arrived.d, hiX]))
   assert.equal(arrived.action, 'wag')
   assert.equal(A.tap(a, { kind: 'floor', room: 'main', x: 0.9, d: 0.9 }, T0, vs, ctx).actor, a)
@@ -396,13 +387,13 @@ test('actor: все возрасты в любой ситуации живут �
   }
 })
 
-test('actor: scene: кровать по возрасту, ночь, лампа', () => {
+test('actor: scene: кровать, ночь, лампа', () => {
   const night = Date.UTC(2026, 11, 15, 23, 0)
   const sc = A.scene(vw(mk(1)), night, 0)
   assert.equal(sc.bed, 'basket'); assert.equal(sc.night, true); assert.equal(sc.lamp, 'on'); assert.equal(sc.window, 'night')
   const p = mk(40); p.owned.pillow = true
   assert.equal(A.scene(vw(p), T0, 0).bed, 'dog-pillow')
-  assert.equal(A.scene(vw(mk(40)), T0, 0).bed, 'dog')
+  assert.equal(A.scene(vw(mk(40)), T0, 0).bed, 'basket')
   assert.equal(A.scene(vw(mk(40, { sick: true })), T0, 0).tint, 'sick')
   assert.equal(A.scene(vw(mk(40, { needs: { fun: 5 } })), T0, 0).phone, 'glow')
 })
@@ -422,9 +413,9 @@ test('life: привязанность растёт от ухода и пада�
 })
 
 test('life: bestFood выбирает подходящее и дешёвое, затем вкусняшку', () => {
-  const s = mk(10); s.items = { kibble: 1, puppyfood: 1, treat: 1, meat: 1, milk: 1 }
-  assert.equal(L.bestFood(s, T0), 'puppyfood')
-  s.items = { treat: 1, milk: 2 }
+  const s = mk(10); s.items = { porridge: 1, treat: 1, milk: 1 }
+  assert.equal(L.bestFood(s, T0), 'milk')
+  s.items = { treat: 1, water: 2 }
   assert.equal(L.bestFood(s, T0), 'treat')
   const empty = mk(1); empty.items = {}
   assert.equal(L.bestFood(empty, T0), null)
@@ -552,7 +543,7 @@ test('frame отдаёт время и длительность текущего
 test('actor: переходы: из лёжа и из сидя сначала встаёт, в лёжа сначала ложится', () => {
   const kindOf = a => (a.step ? (a.step.type === 'go' ? 'walk' : a.step.action) : null)
   for (const seed of [1, 2, 3, 4, 5, 6]) {
-    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }]) {
+    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }, { sick: true }]) {
       const s = mk(10, patch)
       const v = vw(s)
       const ctx = { rand: lcg(seed) }
@@ -565,13 +556,45 @@ test('actor: переходы: из лёжа и из сидя сначала в�
         if (k && seen[seen.length - 1] !== k) seen.push(k)
       }
       const LOW = ['sit', 'beg', 'ask', 'roll']
-      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down']
+      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down', 'lie-down-sick']
       for (let i = 1; i < seen.length; i++) {
         const p = seen[i - 1], n = seen[i]
         assert.ok(!(LYING.includes(p) && n === 'walk'), `из лёжа сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
         assert.ok(!(LOW.includes(p) && n === 'walk'), `из позы внизу сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
         assert.ok(!(['lie', 'sleep', 'lie-sick'].includes(n) && !LYING.includes(p)), `ложится без перехода: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        // больной ложится и встаёт своими листами, здоровый своими
+        if (n === 'lie-sick' && !LYING.includes(p)) assert.fail('больной ложится без перехода')
+        if (n === 'lie-down') assert.ok(!patch.sick, 'больной ложится листом для сна')
+        if (p === 'lie-sick' && n !== 'lie-sick') assert.equal(n, 'get-up-sick', `больной встаёт не своим листом: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        if (p === 'sit' && n === 'walk') assert.fail('из sit идёт без stand-up')
+        if (n === 'stand-up') assert.equal(p, 'sit', 'stand-up начинается из sit')
       }
     }
   }
+})
+
+test('actor: вылечили в корзинке: встаёт листом get-up-sick, потом сидит и прыгает уже рядом, а не внутри', () => {
+  const s = mk(1, { sick: true }); s.items.medicine = 1
+  const v = vw(s)
+  const ctx = { rand: lcg(21) }
+  let a = A.create(T0)
+  let t = T0
+  for (; t <= T0 + 60000; t += 100) { a = A.advance(a, t, v, ctx).actor; if (a.curAction === 'lie-sick') break }
+  assert.equal(a.curAction, 'lie-sick')
+  const res = L.medicine(s, t)
+  assert.equal(res.ok, true)
+  const v2 = vw(res.state, t)
+  a = A.onCare(a, 'medicine', res, t, v2, ctx).actor
+  const seen = []
+  const bed = W.OBSTACLES.main.find(o => o.id === 'bed')
+  for (let i = 0; i < 400; i++) {
+    t += 100
+    a = A.advance(a, t, v2, ctx).actor
+    const f = A.frame(a, t, v2)
+    if (!seen.length || seen[seen.length - 1] !== a.curAction) seen.push(a.curAction)
+    if (['sit', 'jump', 'wag'].includes(a.curAction)) assert.ok(!(f.x > bed.x0 && f.x < bed.x1 && f.d > bed.d0 && f.d < bed.d1), `${a.curAction} внутри корзинки`)
+  }
+  assert.equal(seen[0], 'get-up-sick')
+  assert.ok(seen.includes('sit') && seen.includes('jump'))
+  assert.ok(!seen.includes('get-up'), 'больной встаёт листом для сна')
 })

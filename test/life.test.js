@@ -20,19 +20,9 @@ test('новая игра: Тео новорождённый, есть стар�
   assert.equal(v.ageDays, 0)
 })
 
-test('этапы по дням: 0, 3, 8, 15, 23, 30, 365', () => {
-  const at = d => L.stageOf(d * D).id
-  assert.equal(at(0), 'newborn')
-  assert.equal(at(2.99), 'newborn')
-  assert.equal(at(3), 'baby')
-  assert.equal(at(8), 'puppy')
-  assert.equal(at(15), 'teen')
-  assert.equal(at(23), 'young')
-  assert.equal(at(30), 'adult')
-  assert.equal(at(364), 'adult')
-  assert.equal(at(365), 'senior')
-  assert.equal(L.stageOf(-5).id, 'newborn')
-  assert.equal(L.stageOf(NaN).id, 'newborn')
+test('Тео всегда новорождённый, возраст один', () => {
+  assert.equal(L.STAGES.length, 1)
+  for (const d of [0, 3, 30, 365, -5, NaN]) assert.equal(L.stageOf(d * D).id, 'newborn')
 })
 
 test('tick не меняет исходное состояние и держит 0–100', () => {
@@ -56,17 +46,74 @@ test('tick: за час играя еда падает на скорость в�
   assert.ok(s.needs.food - gap.needs.food < 14 / 2)
 })
 
-test('взросление: ровно месяц здоровой жизни → взрослый', () => {
+test('счётчик жизни: при хорошем уходе ровно 30 дней', () => {
   let s = fresh()
-  // каждые 6 часов заходим, кормим и поим, чтобы не заболел
-  for (let t = T0; t < T0 + 30 * D; t += 6 * H) {
+  const v0 = L.view(s, T0)
+  assert.equal(v0.life.leftMs, 30 * D)
+  assert.equal(v0.life.phase, 'joy')
+  for (let t = T0; t < T0 + 10 * D; t += 6 * H) {
     s = L.tick(s, t)
-    s.needs.food = 80
-    s.needs.water = 80
+    for (const n of ['food', 'water', 'fun', 'clean']) s.needs[n] = 90
     s.needs.energy = Math.max(s.needs.energy, 60)
   }
-  s = L.tick(s, T0 + 30 * D)
-  assert.equal(L.view(s, T0 + 30 * D).stage.id, 'adult')
+  s = L.tick(s, T0 + 10 * D)
+  const v = L.view(s, T0 + 10 * D)
+  assert.ok(Math.abs(v.life.leftMs - 20 * D) < D / 4, String(v.life.leftMs / D))
+  assert.equal(v.life.burn, 1)
+  assert.equal(v.life.projectedMs, v.life.leftMs)
+})
+
+test('плохой уход тратит жизнь быстрее, но не более чем втрое', () => {
+  assert.equal(L.burnRate({ food: 90, water: 90, fun: 90, clean: 90 }, false), 1)
+  assert.equal(L.burnRate({ food: 60, water: 60, fun: 60, clean: 60 }, false), 1)
+  const mid = L.burnRate({ food: 30, water: 30, fun: 30, clean: 30 }, false)
+  assert.ok(mid > 1.9 && mid < 2.1, String(mid))
+  assert.equal(L.burnRate({ food: 0, water: 0, fun: 0, clean: 0 }, false), 3)
+  assert.equal(L.burnRate({ food: 0, water: 0, fun: 0, clean: 0 }, true), 3)
+  assert.ok(L.burnRate({ food: 50, water: 50, fun: 50, clean: 50 }, true) > L.burnRate({ food: 50, water: 50, fun: 50, clean: 50 }, false))
+  const v = L.view(Object.assign(fresh(), { needs: { food: 0, water: 0, fun: 0, energy: 100, clean: 0, teeth: 100 } }), T0)
+  assert.equal(v.life.burn, 3)
+  assert.equal(v.life.projectedMs, Math.round(30 * D / 3)) // «при такой жизни» осталось 10 дней
+})
+
+test('фазы настроения по остатку жизни', () => {
+  const at = f => L.phaseOf(f, false)
+  assert.equal(at(1), 'joy')
+  assert.equal(at(0.71), 'joy')
+  assert.equal(at(0.69), 'calm')
+  assert.equal(at(0.41), 'calm')
+  assert.equal(at(0.39), 'tired')
+  assert.equal(at(0.16), 'tired')
+  assert.equal(at(0.14), 'weak')
+  assert.equal(at(0.001), 'weak')
+  assert.equal(at(0), 'faded')
+  assert.equal(L.phaseOf(0.9, true), 'faded')
+})
+
+test('счётчик дошёл до нуля: Тео крепко спит, ничем не покормить, эликсир будит и возвращает 30 дней', () => {
+  let s = fresh(); s.ageMs = 29 * D + 23 * H; s.items.milk = 3; s.items.elixir = 1; s.needs.food = 50
+  s = L.tick(s, T0 + 2 * H)
+  assert.equal(s.faded, true)
+  assert.equal(s.sleeping, true)
+  assert.equal(s.ageMs, 30 * D)
+  const v = L.view(s, T0 + 2 * H)
+  assert.equal(v.faded, true)
+  assert.equal(v.life.leftMs, 0)
+  assert.equal(v.life.phase, 'faded')
+  assert.equal(L.feed(s, 'milk', T0 + 2 * H).reason, 'faded')
+  assert.equal(L.toggleSleep(s, T0 + 2 * H).reason, 'faded')
+  // ничего не теряется: еда и потребности не тают, пока он спит
+  const later = L.tick(s, T0 + 5 * D)
+  assert.equal(later.needs.food, s.needs.food)
+  assert.equal(later.ageMs, 30 * D)
+  const e = L.elixir(later, T0 + 5 * D)
+  assert.equal(e.ok, true)
+  assert.equal(e.wasFaded, true)
+  assert.equal(e.state.faded, false)
+  assert.equal(e.state.sleeping, false)
+  assert.equal(e.state.ageMs, 0) // полный счётчик, потому что больше 30 дней откатить нельзя
+  assert.ok(e.state.needs.food >= 60 && e.state.needs.water >= 60)
+  assert.equal(L.view(e.state, T0 + 5 * D).life.phase, 'joy')
 })
 
 test('возраст идёт реальным временем, а не числом тапов', () => {
@@ -138,11 +185,11 @@ test('кормление: молоко малышу работает, расхо
   assert.ok(r.state.needs.food > 40)
 })
 
-test('кормление: неподходящий возраст, сытый, нет товара, сонный', () => {
+test('кормление: нет в магазине, сытый, нет товара, сонный', () => {
   let s = fresh(); s.needs.food = 40; s.needs.energy = 100
-  s.items.meat = 1
-  assert.equal(L.feed(s, 'meat', T0).reason, 'not-for-age')
-  assert.equal(L.feed(s, 'kibble', T0).reason, 'none')
+  s.items.porridge = 1
+  assert.equal(L.feed(s, 'meat', T0).reason, 'bad-item') // взрослой еды больше нет
+  assert.equal(L.feed(s, 'treat', T0).reason, 'none')
   assert.equal(L.feed(s, 'water', T0).reason, 'bad-item')
   assert.equal(L.feed(s, 'нет', T0).reason, 'bad-item')
   const full = JSON.parse(JSON.stringify(s)); full.needs.food = 100
@@ -150,27 +197,25 @@ test('кормление: неподходящий возраст, сытый, �
   const sl = JSON.parse(JSON.stringify(s)); sl.sleeping = true; sl.needs.energy = 20
   assert.equal(L.feed(sl, 'milk', T0).reason, 'sleeping')
   // отказ не списывает товар
-  assert.equal(L.feed(s, 'meat', T0).state.items.meat, 1)
+  assert.equal(L.feed(s, 'treat', T0).state.items.porridge, 1)
 })
 
-test('вода, паста, шампунь: эффект, и «уже чисто» не тратит', () => {
+test('вода, шампунь: эффект, и «уже чисто» не тратит', () => {
   let s = fresh(); s.needs.water = 30; s.needs.clean = 30; s.items.shampoo = 1
-  s.ageMs = 10 * D; s.items.paste = 1; s.needs.teeth = 30; s.needs.energy = 100
+  s.needs.energy = 100
   s.needs.fun = 90
   const d = L.drink(s, T0)
   assert.equal(d.ok, true); assert.ok(d.state.needs.water >= 69)
   const b = L.bath(s, T0)
   assert.equal(b.ok, true); assert.ok(b.state.needs.clean >= 98 - 3)
   assert.ok(b.state.needs.fun < 90)
-  const p = L.brush(s, T0)
-  assert.equal(p.ok, true); assert.ok(p.state.needs.teeth > 80)
   const clean = JSON.parse(JSON.stringify(s)); clean.needs.clean = 95
   assert.equal(L.bath(clean, T0).reason, 'already-clean')
   assert.equal(L.bath(clean, T0).state.items.shampoo, 1)
 })
 
 test('новорождённому зубы не чистят', () => {
-  const s = fresh(); s.items.paste = 1
+  const s = fresh()
   assert.equal(L.brush(s, T0).reason, 'no-teeth')
 })
 
@@ -197,17 +242,18 @@ test('toggleSleep: бодрого не уложить, уставшего мож
   assert.equal(c.sleeping, false)
 })
 
-test('болезнь: 36 часов без еды → болеет, возраст стоит', () => {
+test('болезнь: 36 часов без еды → болеет, жизнь тает втрое быстрее', () => {
   let s = fresh(); s.needs.food = 0; s.needs.water = 0
   s = L.tick(s, T0 + 2 * H)
   const age0 = s.ageMs
   let t = T0 + 2 * H
   for (let i = 0; i < 40; i++) { t += H; s = L.tick(s, t); s.needs.food = 0 }
   assert.equal(s.sick, true)
-  const frozen = s.ageMs
+  const before = s.ageMs
   s = L.tick(s, t + 3 * H)
-  assert.equal(s.ageMs, frozen)
-  assert.ok(frozen > age0)
+  assert.ok(s.ageMs > before) // жизнь не стоит, а тает
+  assert.ok(s.ageMs - before <= 3 * H * 3 + 1) // но не быстрее, чем втрое
+  assert.ok(before > age0)
 })
 
 test('лекарство лечит, здорового не лечит', () => {
@@ -228,17 +274,20 @@ test('болезнь проходит сама за сутки', () => {
   assert.equal(s.sick, false)
 })
 
-test('эликсир: минус 30 дней, но не младше 3 дней', () => {
+test('эликсир: откатывает счётчик на 30 дней назад, но не выше полного', () => {
   let s = fresh(); s.ageMs = 100 * D; s.items.elixir = 1
+  s.ageMs = 20 * D // осталось 10 дней
   const r = L.elixir(s, T0)
   assert.equal(r.ok, true)
-  assert.ok(Math.abs(r.state.ageMs - 70 * D) < D / 2)
-  assert.equal(r.stageAfter, L.STAGES.findIndex(x => x.id === 'adult'))
-  let young = fresh(); young.ageMs = 10 * D; young.items.elixir = 1
-  const y = L.elixir(young, T0)
-  assert.ok(y.state.ageMs >= 3 * D - 1)
-  let tiny = fresh(); tiny.ageMs = 1 * D; tiny.items.elixir = 1
-  assert.equal(L.elixir(tiny, T0).state.ageMs, 1 * D) // уже младше порога — не растёт
+  assert.equal(r.state.ageMs, 0) // осталось бы 40, но полный счётчик 30
+  assert.equal(r.state.stats.rejuvenations, 1)
+  assert.equal(r.wasFaded, false)
+  let mid = fresh(); mid.ageMs = 25 * D + 0.5 * D; mid.items.elixir = 1
+  const m = L.elixir(mid, T0)
+  assert.ok(m.state.ageMs === 0)
+  // эликсир лечит
+  let sick = fresh(); sick.ageMs = 5 * D; sick.sick = true; sick.items.elixir = 1
+  assert.equal(L.elixir(sick, T0).state.sick, false)
   assert.equal(L.elixir(fresh(), T0).reason, 'none')
 })
 
@@ -316,13 +365,14 @@ test('view: что просит, скрытые зубки у новорождё
   assert.ok(v.wants.includes('food'))
   assert.ok(!v.wants.includes('teeth'))
   assert.equal(v.needs.find(n => n.id === 'teeth').hidden, true)
-  assert.equal(v.daysToNext, 3)
+  assert.equal(v.daysToNext, null)
 })
 
 test('shop: что подходит сейчас', () => {
   const list = L.shop(fresh(), T0)
   assert.equal(list.find(i => i.id === 'milk').fitsNow, true)
-  assert.equal(list.find(i => i.id === 'meat').fitsNow, false)
+  assert.equal(list.find(i => i.id === 'meat'), undefined)
+  assert.ok(list.every(i => i.fitsNow))
   assert.equal(list.find(i => i.id === 'elixir').canAfford, false)
 })
 
@@ -365,19 +415,14 @@ test('цена всех товаров и подходящий возраст з
   for (const [id, it] of Object.entries(L.ITEMS)) {
     assert.ok(it.price > 0, id)
     assert.ok(it.pack >= 1, id)
-    assert.ok(it.stages.length > 0, id)
-    assert.ok(it.stages.every(s => L.STAGES.some(x => x.id === s)), id)
+    assert.ok(it.stages.includes('newborn'), id) // Тео всегда новорождённый, всё в магазине ему подходит
   }
-  // у каждого возраста есть чем кормить
-  for (const st of L.STAGES) {
-    assert.ok(Object.values(L.ITEMS).some(i => i.kind === 'food' && i.stages.includes(st.id)), st.id)
-  }
+  assert.ok(Object.values(L.ITEMS).some(i => i.kind === 'food'))
 })
 
 test('бюджет: уход за сутки стоит меньше, чем приносят два уровня', () => {
-  const stage = 'adult'
-  const decay = L.TUNING[stage].decay
-  const foodPerDay = (decay.food * 24 * 0.7) / 40 * L.ITEMS.kibble.price // 0.7 — часть суток спит
+  const decay = L.TUNING.newborn.decay
+  const foodPerDay = (decay.food * 24 * 0.7) / 30 * L.ITEMS.milk.price // 0.7 — часть суток не спит
   const waterPerDay = (decay.water * 24 * 0.7) / 40 * (L.ITEMS.water.price / L.ITEMS.water.pack)
   assert.ok(foodPerDay + waterPerDay < 60, String(foodPerDay + waterPerDay))
 })
