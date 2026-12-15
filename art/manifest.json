@@ -594,6 +594,185 @@
      "floor": 820,
      "pixelRatio": 2,
      "cx": 600
+    },
+    "lie-down": {
+     "file": "teo/newborn/act-lie-down.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "get-up": {
+     "file": "teo/newborn/act-get-up.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "lie-down-sick": {
+     "file": "teo/newborn/act-lie-down-sick.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    "get-up-sick": {
+     "file": "teo/newborn/act-get-up-sick.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    "stand-up": {
+     "file": "teo/newborn/act-stand-up.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600,
+     "sequence": [
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    "yawn": {
+     "file": "teo/newborn/act-yawn.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 6,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "bark": {
+     "file": "teo/newborn/act-bark.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "happy-jump": {
+     "file": "teo/newborn/act-happy-jump.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600,
+     "airborne": true
+    },
+    "sniff": {
+     "file": "teo/newborn/act-sniff.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "scratch": {
+     "file": "teo/newborn/act-scratch.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
     }
    },
    "body": {
