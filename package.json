@@ -1,0 +1,8 @@
+{
+  "name": "tamagochu",
+  "private": true,
+  "description": "Маленький Тео. Игра запускается без сборки; package.json нужен только для npm test.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
