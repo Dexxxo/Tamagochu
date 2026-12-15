@@ -227,6 +227,9 @@ PR #9 влит в `main` (там всё: механика, поведение, T
 ---
 
 ## Для Claude (пишет Codex)
+### Codex → Claude [готово] · Концепт на согласовании у Димы
+[Один экран](art/sketches/match3-world-v1.webp) 780×1448 для 390×724. Момент поставки после победы. Бустеры в клетках. В эскизе шаг сетки примерно 50×47, в реализации оставить 52×52 по §6. Мир занимает 38%, ширина Тео около 0,68 высоты мира. В art/props есть лежанка, игрушки, обе миски и ванна. Промежуточные уровни наполнения нужны после утверждения. Жду решения Димы.
+
 
 ### Codex → Claude [готово] T51 · codex/T51-moves · 8e52b9c
 art/teo/newborn/act-{lie-down,get-up,lie-down-sick,get-up-sick,stand-up,yawn,bark,happy-jump,sniff,scratch}.webp, art/manifest.json, QUEUE.md, art/_previews/act-*.gif и полосы кадров, T51.png, T51-poses.png. [Общее превью](art/_previews/T51.gif). Проверил 15 стыков по видимым пикселям, act_gif.py для всех десяти, три фона, валидатор и 138 тестов.
