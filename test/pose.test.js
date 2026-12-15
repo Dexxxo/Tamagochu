@@ -35,3 +35,27 @@ test('actFrame: зацикленные листы идут по времени, 
   const custom = { frames: 3, fps: 10, sequence: [0, 1, 2], hold: 2 }
   assert.equal(P.actFrame(custom, 'bow', 5000, 6000, 0), 2)
 })
+
+test('actFrame: loop повторяет середину, пока идёт действие (bark, scratch)', () => {
+  const a = { frames: 4, fps: 8 } // 125 мс на кадр
+  const at = (t, dur) => P.actFrame(a, 'bark', t, dur, 0)
+  // 0 | 1 2 1 2 ... | 3: начало и конец играют один раз
+  assert.equal(at(0, 900), 0)
+  assert.deepEqual([125, 250, 375, 500, 625].map(t => at(t, 900)), [1, 2, 1, 2, 1])
+  assert.equal(at(800, 900), 3)
+  assert.equal(at(5000, 900), 3)
+  // очень короткое действие не ломает порядок
+  assert.deepEqual([0, 125, 250, 375].map(t => at(t, 100)), [0, 1, 2, 3])
+  // разовый прыжок без loop: идёт 0..5 и остаётся на последнем
+  const j = { frames: 6, fps: 10 }
+  assert.deepEqual([0, 100, 200, 300, 400, 500, 900].map(t => P.actFrame(j, 'happy-jump', t, 2000, 0)), [0, 1, 2, 3, 4, 5, 5])
+})
+
+test('цельные листы подключены с запасной сборкой для неспокойных эмоций', () => {
+  for (const [action, emo] of [['sit', 'joy'], ['wag', 'joy'], ['eat', 'eat-a'], ['drink', 'drink-b'], ['yawn', 'yawn'], ['bark', 'bark'], ['scratch', 'joy'], ['sniff', 'curiosity'], ['beg', 'beg'], ['happy-jump', 'laugh']]) {
+    const pz = P.pose(action, emo, 'newborn')
+    assert.equal(pz.source, 'act', action)
+    assert.equal(P.parts(pz, 'newborn', 0).fallback.source, 'rig', action)
+  }
+  assert.equal(P.pose('bark', 'fear', 'newborn').source, 'rig')
+})

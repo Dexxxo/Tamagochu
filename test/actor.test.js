@@ -88,7 +88,11 @@ test('pose: у каждого действия и каждой мимики ес
 })
 
 test('pose: эмоция меняет хвост, малышам хвостик-пенёк', () => {
-  assert.equal(P.pose('sit', 'joy', 'adult').tail, 'wag')
+  assert.equal(P.pose('sit-rig', 'joy', 'adult').tail, 'wag')
+  // цельный лист sit со спокойной эмоцией, а при грусти играет сборка из деталей
+  assert.equal(P.pose('sit', 'joy', 'adult').act, 'sit')
+  assert.equal(P.pose('sit', 'joy', 'adult').fallback.tail, 'wag')
+  assert.equal(P.pose('sit', 'sadness', 'adult').source, 'rig')
   assert.equal(P.pose('idle', 'fear', 'adult').tail, 'tucked')
   assert.equal(P.pose('idle', 'curiosity', 'baby').tailVariant, 'stub')
   assert.equal(P.pose('sleep', 'sleep', 'adult').act, 'sleep-curl')
@@ -452,11 +456,11 @@ const manifestPath = path.join(__dirname, '..', 'art', 'manifest.json')
 test('parts: имена деталей и эмоции существуют в comплекте', () => {
   assert.equal(P.parts(P.pose('walk', 'joy', 'adult'), 'adult', 0, 'walk').legFN, 'legF-step-forward')
   assert.equal(P.parts(P.pose('walk', 'joy', 'adult'), 'adult', 300, 'walk').legFN, 'legF-step-back')
-  assert.equal(P.parts(P.pose('wag', 'joy', 'adult'), 'adult', 0).tail, 'tail-wag-a')
-  assert.equal(P.parts(P.pose('wag', 'joy', 'adult'), 'adult', 250).tail, 'tail-wag-b')
+  assert.equal(P.parts(P.pose('wag-rig', 'joy', 'adult'), 'adult', 0).tail, 'tail-wag-a')
+  assert.equal(P.parts(P.pose('wag-rig', 'joy', 'adult'), 'adult', 250).tail, 'tail-wag-b')
   assert.equal(P.parts(P.pose('idle', 'curiosity', 'baby'), 'baby', 0).tail, 'tail-stub')
-  assert.equal(P.parts(P.pose('sit', 'joy', 'newborn'), 'newborn', 0).neckwear, 'ribbon')
-  assert.equal(P.parts(P.pose('sit', 'joy', 'adult'), 'adult', 0).neckwear, 'collar')
+  assert.equal(P.parts(P.pose('sit-rig', 'joy', 'newborn'), 'newborn', 0).neckwear, 'ribbon')
+  assert.equal(P.parts(P.pose('sit-rig', 'joy', 'adult'), 'adult', 0).neckwear, 'collar')
   assert.equal(P.parts(P.pose('sleep', 'sleep', 'adult'), 'adult', 0).act, 'sleep-curl')
 })
 
@@ -467,6 +471,15 @@ test('newborn: всё, что Тео может показать, есть в к
   const acts = new Set(Object.keys(man.acts))
   const missing = new Set()
   const note = (kind, v) => { missing.add(kind + ':' + v) }
+  // цельный лист должен быть в комплекте; если листа нет, должна играть запасная сборка, и все её детали должны быть
+  const coverage = (parts, label) => {
+    if (parts.source === 'act') {
+      if (acts.has(parts.act)) return
+      if (!parts.fallback) return note('act', label)
+      return coverage(parts.fallback, label)
+    }
+    for (const k of ['torso', 'legFN', 'legFF', 'legBN', 'legBF', 'tail', 'neckwear']) if (!have.has(parts[k])) note('part', parts[k])
+  }
   const situations = [{}, { needs: { food: 5 } }, { needs: { water: 5, fun: 5 } }, { needs: { clean: 5, teeth: 5 } }, { needs: { energy: 5 } }, { sleeping: true, needs: { energy: 30 } }, { sick: true }]
   for (const sit of situations) {
     for (const seed of [1, 2, 3]) {
@@ -477,9 +490,7 @@ test('newborn: всё, что Тео может показать, есть в к
       for (let t = T0; t <= T0 + 240000; t += 250) {
         a = A.advance(a, t, v, ctx).actor
         const f = A.frame(a, t, v)
-        if (f.parts.source === 'act') { if (!acts.has(f.parts.act)) note('act', f.parts.act) } else {
-          for (const k of ['torso', 'legFN', 'legFF', 'legBN', 'legBF', 'tail', 'neckwear']) if (!have.has(f.parts[k])) note('part', f.parts[k])
-        }
+        coverage(f.parts, f.parts.act)
         if (!cells.has(f.emotion)) note('head', f.emotion)
       }
     }
@@ -494,9 +505,7 @@ test('newborn: всё, что Тео может показать, есть в к
     for (let t = T0; t <= T0 + 60000; t += 250) {
       a = A.advance(a, t, v, { rand: lcg(5) }).actor
       const f = A.frame(a, t, v)
-      if (f.parts.source === 'act') { if (!acts.has(f.parts.act)) note('act', kind + '→' + f.parts.act) } else {
-        for (const k of ['torso', 'legFN', 'legFF', 'legBN', 'legBF', 'tail', 'neckwear']) if (!have.has(f.parts[k])) note('part', f.parts[k])
-      }
+      coverage(f.parts, kind + '→' + f.parts.act)
       if (!cells.has(f.emotion)) note('head', kind + '→' + f.emotion)
     }
   }

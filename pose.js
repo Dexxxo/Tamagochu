@@ -21,6 +21,10 @@
   const S = { torso: 'stand', legsF: 'stand', legsB: 'stand', tail: 'up', pitch: 'level' }
   const rig = o => Object.assign({ source: 'rig' }, S, o)
   const act = (name, o) => Object.assign({ source: 'act', act: name }, o || {})
+  // Цельные листы рисуют Тео с одним спокойным выражением. Для грусти, страха, болезни и т.п. играет сборка из деталей (fallbackAction),
+  // она умеет все 24 эмоции. emotions — при каких эмоциях можно играть цельный лист.
+  const CALM = ['joy', 'laugh', 'curiosity', 'pet', 'lick', 'surprise', 'bark', 'beg']
+  const wholeOr = (name, rigAction, emotions) => act(name, { fallbackAction: rigAction, emotions })
 
   const ACTIONS = {
     idle: rig({}),
@@ -28,19 +32,26 @@
     run: rig({ legsF: 'step', legsB: 'step', ears: 'back' }),
     'wobble-walk': rig({ legsF: 'step', legsB: 'step', tail: 'stub', wobble: true }),
     crawl: act('crawl'),
-    sit: rig({ torso: 'sit', legsF: 'stand', legsB: 'sit', tail: 'down' }),
+    sit: wholeOr('sit', 'sit-rig', CALM),
+    'sit-rig': rig({ torso: 'sit', legsF: 'stand', legsB: 'sit', tail: 'down' }),
     lie: rig({ torso: 'lie', legsF: 'fold', legsB: 'sit', tail: 'down' }),
     sleep: act('sleep-curl'),
     'lie-sick': act('lie-sick'),
-    ask: rig({ torso: 'sit', legsF: 'raised', legsB: 'sit', pitch: 'up' }),
-    beg: rig({ torso: 'sit', legsF: 'raised', legsB: 'sit', pitch: 'up' }),
-    yawn: rig({ torso: 'sit', legsB: 'sit', pitch: 'up' }),
+    ask: wholeOr('beg', 'beg-rig', ['beg', 'curiosity', 'joy']),
+    beg: wholeOr('beg', 'beg-rig', ['beg', 'curiosity', 'joy']),
+    'beg-rig': rig({ torso: 'sit', legsF: 'raised', legsB: 'sit', pitch: 'up' }),
+    yawn: wholeOr('yawn', 'yawn-rig', ['yawn', 'drowsy']),
+    'yawn-rig': rig({ torso: 'sit', legsB: 'sit', pitch: 'up' }),
     // потягивание: цельная анимация act-bow (поклон: 0 1 2 3 2 1 0, на кадре 3 держится). Если у возраста нет листа, играет сборка 'stretch-rig'.
     stretch: act('bow', { fallbackAction: 'stretch-rig' }),
     'stretch-rig': rig({ legsF: 'bow', pitch: 'down' }),
-    scratch: rig({ torso: 'sit', legsB: 'scratch', tail: 'down' }),
-    sniff: rig({ legsF: 'step', pitch: 'down' }),
-    wag: rig({ tail: 'wag' }),
+    scratch: wholeOr('scratch', 'scratch-rig', CALM),
+    'scratch-rig': rig({ torso: 'sit', legsB: 'scratch', tail: 'down' }),
+    sniff: wholeOr('sniff', 'sniff-rig', CALM),
+    'sniff-rig': rig({ legsF: 'step', pitch: 'down' }),
+    wag: wholeOr('wag', 'wag-rig', CALM),
+    'wag-rig': rig({ tail: 'wag' }),
+    'happy-jump': wholeOr('happy-jump', 'jump', CALM),
     'look-window': rig({ pitch: 'up' }),
     'look-board': rig({ torso: 'sit', legsB: 'sit', pitch: 'up' }),
     'chase-tail': act('chase-tail'),
@@ -50,8 +61,10 @@
     squeak: rig({ torso: 'lie', legsF: 'fold', legsB: 'sit', tail: 'tucked', pitch: 'up' }),
     'play-toy': rig({ legsF: 'bow', pitch: 'down', tail: 'wag' }),
     'bring-toy': rig({ legsF: 'step', legsB: 'step', tail: 'wag' }),
-    eat: rig({ pitch: 'down' }),
-    drink: rig({ pitch: 'down' }),
+    eat: wholeOr('eat', 'eat-rig', ['eat-a', 'eat-b', 'joy', 'lick']),
+    'eat-rig': rig({ pitch: 'down' }),
+    drink: wholeOr('drink', 'drink-rig', ['drink-a', 'drink-b', 'joy']),
+    'drink-rig': rig({ pitch: 'down' }),
     brush: rig({ torso: 'sit', legsB: 'sit', tail: 'down' }),
     bath: act('bath-sit'),
     shake: act('shake'),
@@ -59,7 +72,12 @@
     jump: rig({ legsF: 'raised', legsB: 'up', tail: 'wag', airborne: true }),
     spin: rig({ legsF: 'step', legsB: 'step', tail: 'wag', turning: true }),
     tilt: rig({ pitch: 'tilt' }),
-    bark: rig({ legsF: 'bow', pitch: 'up', tail: 'wag' })
+    pet: wholeOr('pet', 'wag-rig', CALM),
+    sneeze: wholeOr('sneeze', 'idle', CALM),
+    'lie-down': wholeOr('lie-down', 'lie', CALM),
+    'get-up': wholeOr('get-up', 'idle', CALM),
+    bark: wholeOr('bark', 'bark-rig', ['bark', 'joy', 'laugh', 'surprise']),
+    'bark-rig': rig({ legsF: 'bow', pitch: 'up', tail: 'wag' })
   }
 
   const TAIL_BY_EMOTION = {
@@ -75,6 +93,8 @@
   function pose(action, emotion, stage, flags) {
     const base = ACTIONS[action]
     if (!base) throw new RangeError('Нет позы для действия: ' + action)
+    // цельный лист рисует одно выражение: для остальных эмоций играет сборка из деталей
+    if (base.source === 'act' && base.emotions && base.fallbackAction && !base.emotions.includes(emotion)) return pose(base.fallbackAction, emotion, stage, flags)
     const p = Object.assign({}, base)
     const young = stage === 'newborn' || stage === 'baby'
     if (p.source === 'rig') {
@@ -125,24 +145,47 @@
   }
 
   // ---------- кадр цельной анимации ----------
-  // Разовые анимации с «удержанием»: sequence — порядок кадров листа, hold — индекс в sequence, где поза держится до конца действия.
-  // Значения по умолчанию лежат здесь, manifest.teo.<возраст>.acts.<имя>.sequence/hold их переопределяют.
-  const ACT_TIMING = { bow: { sequence: [0, 1, 2, 3, 2, 1, 0], hold: 3 } }
+  // Разовые анимации: sequence — порядок кадров листа.
+  //   loop: [i, j] — отрезок sequence, который повторяется, пока длится действие (начало и конец играют один раз);
+  //   hold: i — то же, что loop [i, i] (поза держится);
+  //   без loop и hold: sequence играет один раз и остаётся на последнем кадре;
+  //   без sequence: лист зациклен по времени (roll, crawl, wag...).
+  // Значения по умолчанию лежат здесь, manifest.teo.<возраст>.acts.<имя>.sequence/loop/hold их переопределяют.
+  const ACT_TIMING = {
+    bow: { sequence: [0, 1, 2, 3, 2, 1, 0], hold: 3 },
+    bark: { sequence: [0, 1, 2, 3], loop: [1, 2] },
+    scratch: { sequence: [0, 1, 2, 3], loop: [1, 2] },
+    yawn: { sequence: [0, 1, 2, 3, 2, 1, 0], hold: 3 },
+    'happy-jump': { sequence: [0, 1, 2, 3, 4, 5] },
+    'lie-down': { sequence: [0, 1, 2, 3] },
+    'get-up': { sequence: [0, 1, 2, 3] },
+    sneeze: { sequence: [0, 1, 2, 3, 4] },
+    sit: { sequence: [0, 1, 2, 3, 4, 5, 4], loop: [3, 6] },
+    eat: { sequence: [0, 1, 2, 3, 4, 5], loop: [2, 4] },
+    drink: { sequence: [0, 1, 2, 3, 4, 5], loop: [2, 4] },
+    beg: { sequence: [0, 1, 2, 3, 4, 5, 4], loop: [3, 6] },
+    sniff: { sequence: [0, 1, 2, 3, 1, 0], loop: [2, 3] },
+    pet: { sequence: [0, 1, 2, 3, 2, 1], loop: [0, 5] }
+  }
 
-  // Номер кадра листа. a — описание листа из manifest (frames, fps, sequence?, hold?), name — имя листа,
+  // Номер кадра листа. a — описание листа из manifest (frames, fps, sequence?, loop?, hold?), name — имя листа,
   // t — мс с начала действия, dur — длительность действия (мс), now — общее время (для зацикленных листов).
   function actFrame(a, name, t, dur, now) {
-    const seq = a.sequence || (ACT_TIMING[name] && ACT_TIMING[name].sequence)
-    if (!seq) return Math.floor((now / 1000) * a.fps) % a.frames // зацикленные: roll, crawl, sleep-curl...
-    const hold = a.hold != null ? a.hold : ACT_TIMING[name] ? ACT_TIMING[name].hold : null
+    const def = ACT_TIMING[name] || {}
+    const seq = a.sequence || def.sequence
+    if (!seq) return Math.floor((now / 1000) * a.fps) % a.frames
+    let loop = a.loop || (a.hold != null ? [a.hold, a.hold] : null)
+    if (!loop && !a.sequence) loop = def.loop || (def.hold != null ? [def.hold, def.hold] : null)
     const fm = 1000 / a.fps
     t = Math.max(0, t || 0)
-    if (hold == null) return seq[Math.min(seq.length - 1, Math.floor(t / fm))]
-    const rise = hold, fall = seq.length - hold - 1
-    const holdMs = Math.max(fm, (dur || 0) - (rise + fall) * fm)
-    if (t < rise * fm) return seq[Math.floor(t / fm)]
-    if (t < rise * fm + holdMs) return seq[hold]
-    return seq[Math.min(seq.length - 1, hold + 1 + Math.floor((t - rise * fm - holdMs) / fm))]
+    if (!loop) return seq[Math.min(seq.length - 1, Math.floor(t / fm))]
+    const [i, j] = loop
+    const lp = j - i + 1, tail = seq.length - 1 - j
+    const headMs = i * fm
+    const loopMs = Math.max(lp * fm, (dur || 0) - (i + tail) * fm)
+    if (t < headMs) return seq[Math.floor(t / fm)]
+    if (t < headMs + loopMs) return seq[i + (Math.floor((t - headMs) / fm) % lp)]
+    return seq[Math.min(seq.length - 1, j + 1 + Math.floor((t - headMs - loopMs) / fm))]
   }
 
   return Object.freeze({
