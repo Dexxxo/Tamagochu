@@ -443,3 +443,74 @@ test('world.configure: настоящие точки из manifest, мусор �
   // вернуть как было, чтобы не влиять на другие тесты
   W.configure({ doorD: 0.7, spots: { kitchen: { 'food-bowl': { x: before.x, d: before.d, face: before.face } } }, props: { 'food-bowl': { room: 'kitchen', x: 0.62, d: 0.86 } } })
 })
+
+// ---------- интеграция с картинками Codex (если комплект возраста уже в art/) ----------
+const fs = require('node:fs')
+const path = require('node:path')
+const manifestPath = path.join(__dirname, '..', 'art', 'manifest.json')
+
+test('parts: имена деталей и эмоции существуют в comплекте', () => {
+  assert.equal(P.parts(P.pose('walk', 'joy', 'adult'), 'adult', 0, 'walk').legFN, 'legF-step-forward')
+  assert.equal(P.parts(P.pose('walk', 'joy', 'adult'), 'adult', 300, 'walk').legFN, 'legF-step-back')
+  assert.equal(P.parts(P.pose('wag', 'joy', 'adult'), 'adult', 0).tail, 'tail-wag-a')
+  assert.equal(P.parts(P.pose('wag', 'joy', 'adult'), 'adult', 250).tail, 'tail-wag-b')
+  assert.equal(P.parts(P.pose('idle', 'curiosity', 'baby'), 'baby', 0).tail, 'tail-stub')
+  assert.equal(P.parts(P.pose('sit', 'joy', 'newborn'), 'newborn', 0).neckwear, 'ribbon')
+  assert.equal(P.parts(P.pose('sit', 'joy', 'adult'), 'adult', 0).neckwear, 'collar')
+  assert.equal(P.parts(P.pose('sleep', 'sleep', 'adult'), 'adult', 0).act, 'sleep-curl')
+})
+
+test('newborn: всё, что Тео может показать, есть в комплекте Codex', { skip: !fs.existsSync(manifestPath) || !JSON.parse(fs.readFileSync(manifestPath, 'utf8')).teo.newborn.body }, () => {
+  const man = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).teo.newborn
+  const have = new Set(Object.keys(man.body.parts))
+  const cells = new Set([...man.headsCore.order, ...man.headsExtra.order])
+  const acts = new Set(Object.keys(man.acts))
+  const missing = new Set()
+  const note = (kind, v) => { missing.add(kind + ':' + v) }
+  const situations = [{}, { needs: { food: 5 } }, { needs: { water: 5, fun: 5 } }, { needs: { clean: 5, teeth: 5 } }, { needs: { energy: 5 } }, { sleeping: true, needs: { energy: 30 } }, { sick: true }]
+  for (const sit of situations) {
+    for (const seed of [1, 2, 3]) {
+      const s = mk(1, sit)
+      const v = vw(s)
+      const ctx = { rand: lcg(seed * 7), viewRoom: W.ROOMS[seed % 3] }
+      let a = A.create(T0, { seed })
+      for (let t = T0; t <= T0 + 240000; t += 250) {
+        a = A.advance(a, t, v, ctx).actor
+        const f = A.frame(a, t, v)
+        if (f.parts.source === 'act') { if (!acts.has(f.parts.act)) note('act', f.parts.act) } else {
+          for (const k of ['torso', 'legFN', 'legFF', 'legBN', 'legBF', 'tail', 'neckwear']) if (!have.has(f.parts[k])) note('part', f.parts[k])
+        }
+        if (!cells.has(f.emotion)) note('head', f.emotion)
+      }
+    }
+  }
+  // уход тоже
+  const care = [['feed', 'milk'], ['drink'], ['bath'], ['brush'], ['toggleSleep']]
+  for (const [kind, item] of care) {
+    const s = mk(1, { needs: { food: 30, water: 30, clean: 30, teeth: 30, energy: 30 } }); s.items = { milk: 2, water: 2, shampoo: 2, paste: 2 }
+    const res = kind === 'feed' ? L.feed(s, item, T0) : kind === 'drink' ? L.drink(s, T0) : kind === 'bath' ? L.bath(s, T0) : kind === 'brush' ? L.brush(s, T0) : L.toggleSleep(s, T0)
+    const v = vw(res.state)
+    let a = A.onCare(A.create(T0), kind, res, T0, v, { rand: lcg(5) }).actor
+    for (let t = T0; t <= T0 + 60000; t += 250) {
+      a = A.advance(a, t, v, { rand: lcg(5) }).actor
+      const f = A.frame(a, t, v)
+      if (f.parts.source === 'act') { if (!acts.has(f.parts.act)) note('act', kind + '→' + f.parts.act) } else {
+        for (const k of ['torso', 'legFN', 'legFF', 'legBN', 'legBF', 'tail', 'neckwear']) if (!have.has(f.parts[k])) note('part', f.parts[k])
+      }
+      if (!cells.has(f.emotion)) note('head', kind + '→' + f.emotion)
+    }
+  }
+  assert.deepEqual([...missing].sort(), [])
+})
+
+test('blink: у новорождённого нет, у малыша есть', () => {
+  const nb = A.create(T0, { seed: 1 }); nb.stage = 'newborn'
+  const bb = A.create(T0, { seed: 1 }); bb.stage = 'baby'
+  let blinkNb = 0, blinkBb = 0
+  for (let t = T0; t < T0 + 20000; t += 50) {
+    if (A.frame(nb, t, null).blink) blinkNb++
+    if (A.frame(bb, t, null).blink) blinkBb++
+  }
+  assert.equal(blinkNb, 0)
+  assert.ok(blinkBb > 0)
+})

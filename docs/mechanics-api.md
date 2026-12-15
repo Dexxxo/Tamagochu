@@ -256,13 +256,14 @@ const t = TeoActor.tap(actor, { kind: 'prop', id: 'food-bowl' }, now, view, ctx)
 | `moving`, `gait` | Идёт ли и какая походка: `crawl`, `wobble-walk`, `walk`, `run` |
 | `action` | Что рисовать (список в `ART.md`, раздел 5.5) |
 | `emotion` | Мимика: `heads-core` или `heads-extra` |
+| `parts` | **Точные имена деталей для сборки** (из `body.json`): `torso`, `legFN`/`legFF` (передняя ближняя/дальняя), `legBN`/`legBF`, `tail`, `neckwear` (`ribbon` у newborn, `collar` у остальных), `head: { sheet, cell }`. При ходьбе ноги и хвост уже чередуются по времени кадра. Если `source: 'act'`, вместо сборки играет лист `act-<act>` |
 | `pose` | Какие детали показать: `source: 'rig' \| 'act'`, `torso`, `legsF`, `legsB`, `tail`, `ears`, `pitch`, `head: { sheet, cell }`; для `act` ещё `act` (имя листа) |
 | `bubble` | Значок в облачке над Тео (`food, water, fun, clean, teeth, energy, medicine`) или `null` |
 | `look` | Куда смотрит голова: `player, window, food-bowl, water-bowl, toy-basket, ball, phone, bag, sink, tub, door` или `null` |
 | `carry` | `'ball'`, если несёт мячик в зубах |
 | `wet` | Мокрый (25 с после ванны) |
 | `sleeping` | Спит |
-| `blink`, `earTwitch` | Короткие булевы на 140 мс: моргнуть, дёрнуть ухом |
+| `blink`, `earTwitch` | Короткие булевы на 140 мс: моргнуть, дёрнуть ухом. У `newborn` моргания нет: глаза закрыты или щёлочкой |
 | `breath` | 0…1, дыхание: грудка вверх и вниз |
 | `props` | Состояние предметов: `food-bowl` и `water-bowl` (`empty, half, full`), `tub` (`empty, water, foam`) |
 | `ball` | Где мячик: `{ room, x, d, carried }` |

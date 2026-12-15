@@ -506,6 +506,7 @@
     const blinkPhase = (now + seed * 37) % P1
     const earPhase = (now + seed * 91) % 7500
     const br = BREATH[stage] * (sleeping ? 1.4 : 1)
+    const pz = P.pose(action, emotion, stage, { wet })
     const ball = a.ball.carried ? { room: pos.room, x: pos.x + (pos.facing === 'right' ? 0.05 : -0.05), d: pos.d, carried: true } : Object.assign({}, a.ball)
     return {
       now, room: pos.room, x: pos.x, d: pos.d, facing: pos.facing,
@@ -513,8 +514,10 @@
       action, emotion, bubble: st && st.type === 'do' ? a.bubble : null, look: pos.moving ? null : a.look,
       carry: a.ball.carried ? 'ball' : null,
       wet, sleeping,
-      pose: P.pose(action, emotion, stage, { wet }),
-      blink: !sleeping && action !== 'lie-sick' && blinkPhase < 140,
+      pose: pz,
+      parts: P.parts(pz, stage, now, pos.moving ? pos.gait : null),
+      // у новорождённого глаза закрыты или щёлочкой, моргать нечем
+      blink: stage !== 'newborn' && !sleeping && action !== 'lie-sick' && blinkPhase < 140,
       earTwitch: !sleeping && earPhase < 140,
       breath: (Math.sin((now / br) * Math.PI * 2) + 1) / 2,
       props: Object.assign({}, a.props),

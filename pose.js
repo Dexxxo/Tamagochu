@@ -89,10 +89,42 @@
     return p
   }
 
+
+  // ---------- точные имена деталей для сборки ----------
+  // phase 0/1 — какая нога впереди при ходьбе; wagPhase 0/1 — какой кадр виляния хвоста.
+  const LEGS_F = {
+    stand: ['legF-stand', 'legF-stand-far'], fold: ['legF-fold', 'legF-fold-far'], raised: ['legF-raised', 'legF-raised-far'], bow: ['legF-bow', 'legF-bow-far']
+  }
+  const LEGS_B = {
+    stand: ['legB-stand', 'legB-stand-far'], sit: ['legB-sit', 'legB-sit-far'], scratch: ['legB-scratch', 'legB-scratch-far'], up: ['legB-up', 'legB-up-far']
+  }
+  const PERIOD = { 'wobble-walk': 520, walk: 420, run: 280 } // мс на полный шаг (две фазы)
+
+  function phaseAt(now, gait) {
+    const per = PERIOD[gait] || 420
+    return Math.floor((now % per) / (per / 2)) % 2
+  }
+
+  // Что именно нарисовать из body.webp. p — результат pose(), now — время кадра, gait — походка (если идёт).
+  function parts(p, stage, now, gait) {
+    const young = stage === 'newborn' || stage === 'baby'
+    const neckwear = stage === 'newborn' ? 'ribbon' : 'collar'
+    if (p.source === 'act') return { source: 'act', act: p.act, head: null, neckwear: null }
+    const ph = phaseAt(now, gait || 'walk')
+    let fN, fF, bN, bF
+    if (p.legsF === 'step') { fN = ph ? 'legF-step-back' : 'legF-step-forward'; fF = ph ? 'legF-step-forward-far' : 'legF-step-back-far' } else { [fN, fF] = LEGS_F[p.legsF] }
+    if (p.legsB === 'step') { bN = ph ? 'legB-step-forward' : 'legB-step-back'; bF = ph ? 'legB-step-back-far' : 'legB-step-forward-far' } else { [bN, bF] = LEGS_B[p.legsB] }
+    let tail
+    if (p.tail === 'wag') tail = young && stage === 'newborn' ? 'tail-stub' : (Math.floor(now / 240) % 2 ? 'tail-wag-b' : 'tail-wag-a')
+    else if (p.tail === 'stub' || (young && p.tail === 'up')) tail = 'tail-stub'
+    else tail = 'tail-' + p.tail
+    return { source: 'rig', torso: 'torso-' + p.torso, legFN: fN, legFF: fF, legBN: bN, legBF: bF, tail, neckwear, head: p.head, ears: p.ears, pitch: p.pitch }
+  }
+
   return Object.freeze({
     CORE_EMOTIONS: Object.freeze(CORE.slice()),
     EXTRA_EMOTIONS: Object.freeze(EXTRA.slice()),
     ACTIONS: Object.freeze(Object.keys(ACTIONS)),
-    pose
+    pose, parts, phaseAt
   })
 })
