@@ -404,7 +404,7 @@
    },
    "acts": {
     "roll": {
-     "file": "teo/newborn/act-roll.webp",
+     "file": "teo/newborn/act-roll-clean.webp",
      "grid": [
       3,
       2
@@ -436,7 +436,7 @@
      "cx": 600
     },
     "crawl": {
-     "file": "teo/newborn/act-crawl.webp",
+     "file": "teo/newborn/act-crawl-clean.webp",
      "grid": [
       2,
       2
@@ -452,7 +452,7 @@
      "cx": 600
     },
     "sleep-curl": {
-     "file": "teo/newborn/act-sleep-curl.webp",
+     "file": "teo/newborn/act-sleep-curl-clean.webp",
      "grid": [
       2,
       1
@@ -468,7 +468,7 @@
      "cx": 600
     },
     "lie-sick": {
-     "file": "teo/newborn/act-lie-sick.webp",
+     "file": "teo/newborn/act-lie-sick-clean.webp",
      "grid": [
       2,
       1
@@ -484,7 +484,7 @@
      "cx": 600
     },
     "bath-sit": {
-     "file": "teo/newborn/act-bath-sit.webp",
+     "file": "teo/newborn/act-bath-sit-clean.webp",
      "grid": [
       2,
       1
@@ -597,7 +597,7 @@
     }
    },
    "body": {
-    "file": "teo/newborn/body.webp",
+    "file": "teo/newborn/body-clean.webp",
     "parts": {
      "torso-stand": {
       "rect": [
