@@ -57,3 +57,57 @@
 ## Если нужна новая реакция
 
 Опиши в PR событие, условие и длительность, механика добавит поле в `care` или `view`.
+
+---
+
+# Три в ряд, вкусняшки и реакции Тео
+
+Подробная концепция: `docs/concept.md`. Переписка Claude и Codex: `CHAT.md`.
+
+## Вкусняшки кормят Тео
+
+```js
+const r = TeoMechanics.eat(pet, result.summary.collected, Date.now())
+pet = r.state        // сытость, радость, силы обновлены, ход стоит 1 силу
+r.delta              // [сытость, радость, силы] — на сколько изменилось, можно показать «+4»
+r.tired              // true, когда силы кончились: показать зевок и просить спать
+TeoMechanics.canPlay(pet)              // false, когда сил нет
+const w = TeoMechanics.levelWon(pet, Date.now())  // w.state, w.grew, w.message
+```
+
+## Движок поля
+
+```js
+let game = Match3.createGame({ seed: 5, moves: 20, goals: [{ type: 'meat', need: 8 }] })
+// game.grid[r][c] = { id, t: 'meat'|'bone'|'apple'|'cheese'|'milk'|null, sp: null|'rocket-h'|'rocket-v'|'bomb'|'ball'|'frisbee' }
+const result = Match3.play(game, r1, c1, r2, c2)
+// result.valid, result.status ('playing'|'won'|'lost'), result.movesLeft,
+// result.summary = { collected: { meat: 3 }, combo, specialsMade: [], specialsUsed: [], cleared, status }
+// result.events — по порядку для анимации:
+```
+
+| `events[i].type` | Поля | Что показать |
+|---|---|---|
+| `swap` | `a`, `b` (клетки), `ids` | Обмен двух вкусняшек |
+| `swap-fail` | `a`, `b` | Обмен туда и обратно (ход не засчитан) |
+| `clear` | `cells` (`r, c, id, t, sp`), `combo`, `groups`, `activations`, `reason` | Взрыв клеток, вкусняшки `t` летят к Тео; `activations` — что сработало и где (`target` у фрисби) |
+| `special` | `r, c, id, t, sp` | Появился бустер |
+| `fall` | `moves` (`id, c, fromR, toR`) | Клетки падают вниз |
+| `refill` | `cells` (`id, r, c, t, fromR`) | Новые вкусняшки; `fromR < 0` — падают из-за верхнего края |
+| `shuffle` | `cells` (`id, r, c`) | Поле перемешалось, у каждого `id` новое место |
+| `status` | `status`, `movesLeft` | Конец хода |
+
+`Match3.hint(game)` даёт ход для подсказки `[r1, c1, r2, c2]`, `Match3.validMoves(game)` — все ходы. Игру можно сохранить как JSON: `Match3.clone(game)`.
+
+## Реакции Тео
+
+```js
+const list = TeoReactions.forMove(result)   // по важности, первый — самый важный
+list[0]  // { name: 'combo', emotion: 'laugh', action: 'jump', ms: 1200, priority: 3 }
+TeoReactions.moodFor(TeoMechanics.view(pet), isSleeping)  // мимика в покое
+TeoReactions.reactionFor('touch')           // тап по Тео
+TeoReactions.reactionFor('idle_beg')        // игрок молчит 30 с
+TeoReactions.favoriteTreat(result.summary.collected)  // какую вкусняшку показать в лапах
+```
+
+`emotion` — один из 12: `joy, laugh, surprise, curiosity, sadness, guilt, fear, drowsy, sleep, bark, beg, pet` (лист `teo-head-v2.webp`). `ms: 0` — держать, пока состояние не изменится. Более важная реакция (`priority`) прерывает менее важную.

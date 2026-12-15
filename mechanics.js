@@ -37,6 +37,16 @@
     { id: 'pet', delta: [0, 12, 0], say: 'Гладь ещё! 💛' }
   ]
   const GROW_SAY = 'Я подрос! 💛'
+  // Вкусняшки из «трёх в ряд»: что получает Тео за каждую собранную. Порядок как у STATS: [сытость, радость, силы].
+  const TREATS = {
+    meat: [4, 1, 0], // мясо
+    bone: [1, 3, 0], // косточка
+    apple: [2, 0, 2], // яблоко
+    cheese: [3, 2, 0], // сыр
+    milk: [1, 0, 3] // молоко
+  }
+  const MOVE_ENERGY = 1 // каждый засчитанный ход тратит силы
+  const LEVEL_WIN_JOY = 10 // награда радостью за пройденный уровень
   const START_STATS = [65, 75, 80]
 
   const isNum = v => typeof v === 'number' && isFinite(v)
@@ -107,6 +117,44 @@
     }
   }
 
+  // Можно ли играть в «три в ряд»: без сил Тео просит спать.
+  function canPlay(state) {
+    return normalize(state, 0).stats[2] > 0
+  }
+
+  // Ход в «три в ряд». collected — сколько вкусняшек каждого вида убрали за ход, например { meat: 3, bone: 1 }.
+  // Вкусняшки кормят Тео, ход тратит силы. xp здесь не растёт: возраст дают пройденные уровни (levelWon).
+  function eat(state, collected, now) {
+    const before = tick(state, now)
+    const delta = [0, 0, -MOVE_ENERGY]
+    for (const id of Object.keys(collected || {})) {
+      const t = TREATS[id]
+      const n = collected[id]
+      if (!t || !isNum(n) || n <= 0) continue
+      for (let j = 0; j < 3; j++) delta[j] += t[j] * n
+    }
+    const stats = before.stats.map((v, j) => clamp(v + delta[j]))
+    return {
+      state: { xp: before.xp, stats, time: before.time },
+      delta,
+      tired: stats[2] === 0
+    }
+  }
+
+  // Уровень пройден: +1 xp (возраст растёт каждые 5 уровней) и немного радости.
+  function levelWon(state, now) {
+    const before = tick(state, now)
+    const stageBefore = stageOf(before.xp)
+    const after = {
+      xp: before.xp + 1,
+      stats: [before.stats[0], clamp(before.stats[1] + LEVEL_WIN_JOY), before.stats[2]],
+      time: before.time
+    }
+    const stageAfter = stageOf(after.xp)
+    const grew = stageAfter > stageBefore
+    return { state: after, grew, stageBefore, stageAfter, message: grew ? GROW_SAY : 'Ура, уровень пройден! 🦴' }
+  }
+
   // Данные для отрисовки: всё, что нужно показать, без обращения к правилам.
   function view(state) {
     const s = normalize(state, 0)
@@ -152,6 +200,7 @@
     AGES: Object.freeze(AGES.slice()),
     STATS: Object.freeze(STATS.map(x => Object.freeze(x))),
     ACTIONS: Object.freeze(ACTIONS.map(x => Object.freeze(x))),
-    newState, normalize, stageOf, tick, care, view, load, save
+    TREATS: Object.freeze(Object.assign({}, TREATS)), MOVE_ENERGY, LEVEL_WIN_JOY,
+    newState, normalize, stageOf, tick, care, canPlay, eat, levelWon, view, load, save
   })
 })
