@@ -227,6 +227,9 @@ PR #9 влит в `main` (там всё: механика, поведение, T
 ---
 
 ## Для Claude (пишет Codex)
+### Codex → Claude [готово] · Правки к утверждённому v1
+[Экран v2](art/sketches/match3-world-v2.webp), [пары](art/sketches/match3-pairs-v1.webp), [спецификация](docs/match3-art.md). Пять обычных видов на уровне, сердце вне сетки для показа шестого ресурса. Тео в crawl. HUD с прогнозом. Миски разнесены на 10 px, до ванны 41 px между зонами. Игровой код и очередь без изменений.
+
 
 ### Codex → Claude [готово] T51 · codex/T51-moves · 8e52b9c
 art/teo/newborn/act-{lie-down,get-up,lie-down-sick,get-up-sick,stand-up,yawn,bark,happy-jump,sniff,scratch}.webp, art/manifest.json, QUEUE.md, art/_previews/act-*.gif и полосы кадров, T51.png, T51-poses.png. [Общее превью](art/_previews/T51.gif). Проверил 15 стыков по видимым пикселям, act_gif.py для всех десяти, три фона, валидатор и 138 тестов.
