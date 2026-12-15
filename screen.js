@@ -336,29 +336,72 @@
       }
     }
 
+    // У картинок внизу прозрачное поле (5–10% высоты), из-за него предметы висели над полом.
+    // Меряем по альфе, где кончается видимое, и сдвигаем спрайт так, чтобы основание встало на точку привязки.
+    const gapCache = {}
+    function gapOf(id) {
+      if (id in gapCache) return gapCache[id]
+      let gap = 0
+      const im = img(id)
+      try {
+        if (im) {
+          const w = 96, h = Math.max(1, Math.round(96 * im.height / im.width))
+          const c = document.createElement('canvas'); c.width = w; c.height = h
+          const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h)
+          const d = x.getImageData(0, 0, w, h).data
+          let last = h - 1
+          outer: for (; last >= 0; last--) for (let i = 0; i < w; i++) if (d[(last * w + i) * 4 + 3] > 40) break outer
+          gap = Math.max(0, (h - 1 - last) / h)
+        }
+      } catch (e) { gap = 0 }
+      gapCache[id] = gap
+      return gap
+    }
+    // какая картинка задаёт «землю» станции: у ванночки и корзинки основание у переднего слоя
+    const GROUND_IMG = { bed: 'bed-basket-front', tub: 'tub-front-empty', toys: 'toy-basket', 'food-bowl': 'bowl-food-full', 'water-bowl': 'bowl-water-full' }
+    // прямоугольник станции со сдвигом на пол
+    function grounded(id) {
+      const s = lay.stations[id].sprite
+      return { x: s.x, y: s.y + gapOf(GROUND_IMG[id]) * s.h, w: s.w, h: s.h }
+    }
     function sprite(ctx, id, r) {
       const im = img(id)
       if (im) ctx.drawImage(im, r.x, r.y, r.w, r.h)
+    }
+    // мягкая плоская тень под основанием: предмет стоит на настиле, а не висит
+    function contactShadow(ctx, id) {
+      const g = grounded(id), s = lay.stations[id].sprite
+      const cx = g.x + g.w / 2, by = s.y + s.h
+      const rx = g.w * (id === 'tub' || id === 'bed' ? 0.46 : 0.4), ry = Math.max(3, rx * 0.2)
+      ctx.save()
+      ctx.translate(cx, by - ry * 0.35)
+      ctx.scale(1, ry / rx)
+      const gr = ctx.createRadialGradient(0, 0, rx * 0.2, 0, 0, rx)
+      gr.addColorStop(0, 'rgba(70,42,15,0.5)'); gr.addColorStop(1, 'rgba(70,42,15,0)')
+      ctx.fillStyle = gr
+      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill()
+      ctx.restore()
     }
 
     // Что нарисовано на станциях: ванночка с водой или пеной, пока Тео в ней купается, иначе по запасу
     let tubLook = null
     function drawStations(ctx, view, frontLater) {
-      const st = lay.stations, lvl = stockLevel(view)
+      const lvl = stockLevel(view)
       const tub = tubLook || lvl.tub
-      sprite(ctx, 'tub-back-' + tub, st.tub.sprite)
-      if (!frontLater.tub) sprite(ctx, 'tub-front-' + tub, st.tub.sprite)
-      sprite(ctx, 'bed-basket-back', st.bed.sprite)
-      if (!frontLater.bed) sprite(ctx, 'bed-basket-front', st.bed.sprite)
-      sprite(ctx, 'toy-basket', st.toys.sprite)
-      sprite(ctx, 'bowl-food-' + lvl.bowlFood, st['food-bowl'].sprite)
-      sprite(ctx, 'bowl-water-' + lvl.bowlWater, st['water-bowl'].sprite)
+      for (const id of lay.ids) if (id !== 'bed' || true) contactShadow(ctx, id)
+      sprite(ctx, 'tub-back-' + tub, grounded('tub'))
+      if (!frontLater.tub) sprite(ctx, 'tub-front-' + tub, grounded('tub'))
+      sprite(ctx, 'bed-basket-back', grounded('bed'))
+      if (!frontLater.bed) sprite(ctx, 'bed-basket-front', grounded('bed'))
+      sprite(ctx, 'toy-basket', grounded('toys'))
+      sprite(ctx, 'bowl-food-' + lvl.bowlFood, grounded('food-bowl'))
+      sprite(ctx, 'bowl-water-' + lvl.bowlWater, grounded('water-bowl'))
     }
     // передний бортик корзины и ванночки рисуется поверх Тео, когда он в них
     function drawFronts(ctx, view, frontLater) {
-      const st = lay.stations, lvl = stockLevel(view)
-      if (frontLater.tub) sprite(ctx, 'tub-front-' + (tubLook || lvl.tub), st.tub.sprite)
-      if (frontLater.bed) sprite(ctx, 'bed-basket-front', st.bed.sprite)
+      const lvl = stockLevel(view)
+      if (frontLater.tub) sprite(ctx, 'tub-front-' + (tubLook || lvl.tub), grounded('tub'))
+      if (frontLater.bed) sprite(ctx, 'bed-basket-front', grounded('bed'))
     }
 
     // Где сейчас Тео: на полу или внутри корзины/ванночки. Лежит он только в корзинке, плещется только в ванночке.
@@ -376,7 +419,7 @@
         if (Math.abs(S.blend[id] - target) < 0.004) S.blend[id] = target
         const q = ease(clamp(S.blend[id], 0, 1))
         if (q <= 0) continue
-        const sp = lay.stations[id].sprite
+        const sp = grounded(id)
         const to = { x: sp.x + sp.w * 0.5, y: sp.y + sp.h * (id === 'bed' ? 0.8 : 0.72) }
         p = { x: p.x + (to.x - p.x) * q, y: p.y + (to.y - p.y) * q }
         k *= 1 + (IN_STATION_K[id] - 1) * q

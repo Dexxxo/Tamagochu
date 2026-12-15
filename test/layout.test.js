@@ -18,7 +18,7 @@ test('эталон 390×724 совпадает с docs/match3-art.md', () => {
   assert.deepEqual(L.hud.coins, { x: 236, y: 6, w: 146, h: 60 })
   const t = id => L.stations[id].touch
   assert.deepEqual(t('bed'), { x: 2, y: 528, w: 80, h: 52 })
-  assert.deepEqual(t('toys'), { x: 86, y: 504, w: 56, h: 48 })
+  assert.deepEqual(t('toys'), { x: 86, y: 518, w: 56, h: 48 }) // в спецификации 504: опущена на настил
   assert.deepEqual(t('food-bowl'), { x: 212, y: 625, w: 84, h: 54 })
   assert.deepEqual(t('water-bowl'), { x: 306, y: 625, w: 84, h: 54 })
   assert.deepEqual(t('tub'), { x: 268, y: 516, w: 120, h: 68 })
