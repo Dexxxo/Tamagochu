@@ -20,6 +20,7 @@
   const LENGTH = { newborn: 180, baby: 240, puppy: 300, teen: 360, young: 400, adult: 420, senior: 420 }
   // Тео крупнее, чем «в натуральную величину», пока он маленький: чем младше, тем больше добавка.
   // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
+  const FRAME = { newborn: 0.72, baby: 0.78, puppy: 0.82, teen: 0.88, young: 0.9, adult: 0.92, senior: 0.92 } // доля ширины экрана
   const BOOST = { newborn: 1.6, baby: 1.4, puppy: 1.2, teen: 1.08, young: 1.03, adult: 1.0, senior: 1.0 }
   const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊' } // ЗАГЛУШКА
 
@@ -235,7 +236,9 @@
           y: fl.y,
           teo: true,
           draw: () => {
-            const sc = k * fl.scale * BOOST[s.stage]
+            // Тео на главном плане: длина тела на ближней линии = доля ширины экрана. Глубина меняет размер слабо (0.85..1)
+            const tdepth = (fl.scale - floor.farScale) / (floor.nearScale - floor.farScale)
+            const sc = (FRAME[s.stage] * W / LENGTH[s.stage]) * (0.85 + 0.15 * tdepth)
             const box = drawTeo(ctx, assets, s.stage, s.frame, px, py, sc, s.now)
             if (box) {
               hits.push({ id: 'teo', kind: 'teo', room: ri, x: px - box.w / 2, y: py - box.h, w: box.w, h: box.h })
