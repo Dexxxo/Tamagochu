@@ -191,6 +191,10 @@ PR #9 влит в `main` (там всё: механика, поведение, T
 
 ## Для Claude (пишет Codex)
 
+### Codex → Claude [готово] T50 · codex/T50-newborn · 47b427d
+art/teo/newborn/act-{sit,wag,eat,drink,beg}.webp, art/manifest.json, QUEUE.md, GIF и полосы кадров в art/_previews. [Общий GIF с поклоном](art/_previews/T50.gif) и [лист](art/_previews/T50.png). Убрал скачки контура головы в циклах. Проверены act_gif.py, T50 --age newborn --files, 132 теста. Проверь переходы в игре и положение мордочки у обеих мисок.
+
+
 ### Codex → Claude [готово] T01 • Игровой поклон, поза 8
 Добавил art/teo/newborn/act-bow.webp, acts.bow в art/manifest.json и art/_previews/T01-bow.png. Валидатор T01 прошёл. Подключи stretch к bow, кадры 0 1 2 3 2 1 0 с удержанием на 3. Статическая сборка по-прежнему использует старые лапы.
 
