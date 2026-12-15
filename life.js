@@ -132,6 +132,9 @@
       lastPet: 0,
       lastDaily: '',
       tileBank: 0,
+      bond: 50,
+      lastGapMs: 0,
+      lastGapAt: 0,
       stats: { levels: 0, rejuvenations: 0, fed: 0, bathed: 0, brushed: 0, coinsEarned: 0 }
     }
   }
@@ -174,6 +177,9 @@
       lastPet: isNum(raw.lastPet) ? raw.lastPet : 0,
       lastDaily: typeof raw.lastDaily === 'string' ? raw.lastDaily : '',
       tileBank: isNum(raw.tileBank) && raw.tileBank >= 0 ? Math.floor(raw.tileBank) % TILES_PER_COIN : 0,
+      bond: isNum(raw.bond) ? clamp(raw.bond) : 50,
+      lastGapMs: isNum(raw.lastGapMs) && raw.lastGapMs > 0 ? raw.lastGapMs : 0,
+      lastGapAt: isNum(raw.lastGapAt) && raw.lastGapAt > 0 ? raw.lastGapAt : 0,
       stats: { levels: stat('levels'), rejuvenations: stat('rejuvenations'), fed: stat('fed'), bathed: stat('bathed'), brushed: stat('brushed'), coinsEarned: stat('coinsEarned') }
     }
   }
@@ -208,6 +214,10 @@
       if (!s.sleeping && s.owned.ball) s.needs.fun = clamp(s.needs.fun + TOY_FUN * hrs)
       if (stage === 'newborn') s.needs.teeth = 100 // зубов ещё нет
 
+      // привязанность: падает, если Тео долго в плохом состоянии, и не быстрее 1 пункта за 3 часа
+      const avg = (s.needs.food + s.needs.water + s.needs.fun + s.needs.clean) / 4
+      if (avg < 30) s.bond = clamp(s.bond - hrs / 3)
+
       // болезнь: долго без еды или воды
       const starving = s.needs.food <= OFFLINE_FLOOR || s.needs.water <= OFFLINE_FLOOR
       s.starveMs = starving ? s.starveMs + dt : Math.max(0, s.starveMs - dt)
@@ -229,7 +239,9 @@
       s.time = Math.min(s.time, now) // часы назад: отсчёт от нового «сейчас»
       return finalize(s)
     }
-    advance(s, s.time, now, tz || 0, now - s.time > OFFLINE_GAP)
+    const gap = now - s.time
+    advance(s, s.time, now, tz || 0, gap > OFFLINE_GAP)
+    if (gap > OFFLINE_GAP) { s.lastGapMs = gap; s.lastGapAt = now }
     s.time = now
     return finalize(s)
   }
@@ -250,6 +262,8 @@
     s.items[id] = (s.items[id] || 0) - 1
     if (s.items[id] <= 0) delete s.items[id]
   }
+
+  const bondUp = (s, n) => { s.bond = clamp(s.bond + n) }
 
   function applyFx(s, fx) {
     const delta = {}
@@ -278,6 +292,7 @@
     if (s.needs.food >= (it.kind === 'snack' ? 97 : 90)) return fail(s, 'full')
     useItem(s, id)
     s.stats.fed++
+    bondUp(s, 1)
     const delta = applyFx(s, it.fx)
     return { state: s, ok: true, item: id, delta }
   }
@@ -288,6 +303,7 @@
     if (bad) return fail(s, bad)
     if (s.needs.water >= 90) return fail(s, 'full')
     useItem(s, 'water')
+    bondUp(s, 0.5)
     return { state: s, ok: true, item: 'water', delta: applyFx(s, ITEMS.water.fx) }
   }
 
@@ -299,6 +315,7 @@
     if (s.needs.teeth >= 90) return fail(s, 'already-clean')
     useItem(s, 'paste')
     s.stats.brushed++
+    bondUp(s, 0.5)
     return { state: s, ok: true, item: 'paste', delta: applyFx(s, ITEMS.paste.fx) }
   }
 
@@ -309,6 +326,7 @@
     if (s.needs.clean >= 85) return fail(s, 'already-clean')
     useItem(s, 'shampoo')
     s.stats.bathed++
+    bondUp(s, 0.5)
     return { state: s, ok: true, item: 'shampoo', delta: applyFx(s, ITEMS.shampoo.fx) }
   }
 
@@ -317,6 +335,7 @@
     if (s.sleeping) return fail(s, 'sleeping')
     if (now - s.lastPet < PET_COOLDOWN) return fail(s, 'cooldown')
     s.lastPet = now
+    bondUp(s, 0.5)
     return { state: s, ok: true, delta: applyFx(s, { fun: 3 }) }
   }
 
@@ -341,6 +360,7 @@
     s.sick = false
     s.sickMs = 0
     s.starveMs = 0
+    bondUp(s, 2)
     return { state: s, ok: true, item: 'medicine' }
   }
 
@@ -352,6 +372,23 @@
     s.ageMs = Math.max(Math.min(s.ageMs, REJUV_MIN_AGE), s.ageMs - REJUV_DAYS * DAY)
     s.stats.rejuvenations++
     return { state: s, ok: true, item: 'elixir', stageBefore, stageAfter: stageIndexOf(s.ageMs), ageDays: Math.floor(s.ageMs / DAY) }
+  }
+
+  // Тео поздоровался после перерыва: сообщение «ты вернулся» больше не показываем.
+  function greeted(state, now) {
+    const s = normalize(state, now)
+    s.lastGapMs = 0
+    return s
+  }
+
+  // Чем накормить сейчас: подходящая по возрасту еда из запаса. Сначала обычная еда (самая дешёвая), потом вкусняшка.
+  function bestFood(state, now) {
+    const s = normalize(state, isNum(now) ? now : 0)
+    const stage = stageOf(s.ageMs).id
+    const have = Object.keys(s.items).filter(id => ITEMS[id] && ITEMS[id].stages.includes(stage))
+    const foods = have.filter(id => ITEMS[id].kind === 'food').sort((a, b) => ITEMS[a].price - ITEMS[b].price)
+    if (foods.length) return foods[0]
+    return have.find(id => ITEMS[id].kind === 'snack') || null
   }
 
   function rename(state, name, now) {
@@ -408,6 +445,7 @@
     s.coins += coins
     s.stats.coinsEarned += coins
     s.stats.levels++
+    bondUp(s, 1)
     return { state: s, coins }
   }
 
@@ -442,6 +480,8 @@
       coins: s.coins,
       sleeping: s.sleeping,
       sick: s.sick,
+      bond: Math.round(s.bond),
+      away: s.lastGapMs > 0 ? { ms: s.lastGapMs, at: s.lastGapAt } : null,
       items: Object.assign({}, s.items),
       owned: Object.assign({}, s.owned)
     }
@@ -501,7 +541,7 @@
     TUNING: freezeDeep(JSON.parse(JSON.stringify(TUNING))),
     stageOf, isNight, localDay,
     newGame, normalize, tick,
-    feed, drink, brush, bath, pet, toggleSleep, medicine, elixir, rename,
+    feed, drink, brush, bath, pet, toggleSleep, medicine, elixir, rename, greeted, bestFood,
     buy, earn, rewardMove, rewardLevel, claimDaily,
     view, shop, load, save
   })

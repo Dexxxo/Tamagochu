@@ -204,3 +204,112 @@ const changes = TeoReactions.forChange(viewBefore, viewAfter)   // рост, б�
 ## Баланс на сегодня
 
 Таблица падения по возрастам и цены: `docs/concept.md`. Все числа собраны в начале `life.js` (`TUNING`, `ITEMS`, константы наверху) и меняются в одном месте. Тесты проверяют границы 0–100, перерыв, часы назад, повторный запуск, месяц до взрослого, болезнь, эликсир и бюджет монет.
+
+---
+
+# Живое поведение: `world.js`, `actor.js`, `pose.js` (добавлено 15.12)
+
+Этот слой делает Тео живым: он сам ходит по дому, идёт к миске, спит, здоровается, приносит мячик и реагирует на уход и касания.
+Подключение в браузере: `world.js`, `brain.js`, `pose.js`, `actor.js` (в таком порядке) после `life.js` и `reactions.js`. Глобальные: `TeoWorld`, `TeoBrain`, `TeoPose`, `TeoActor`.
+
+## Как это подключается (весь цикл экрана)
+
+```js
+let st = TeoLife.load(localStorage, Date.now())
+let actor = TeoActor.create(Date.now())
+const tz = -new Date().getTimezoneOffset()
+let viewRoom = 'main'                                    // какую комнату сейчас видит игрок (свайп)
+
+// 1) раз в 250–500 мс: время и мозг
+setInterval(() => {
+  const now = Date.now()
+  st = TeoLife.tick(st, now, tz)
+  const view = TeoLife.view(st, now)
+  const r = TeoActor.advance(actor, now, view, { rand: Math.random, viewRoom, tz })
+  actor = r.actor
+  r.events.forEach(handleEvent)                          // fx, sound, prop, walk, greeted
+}, 300)
+
+// 2) каждый кадр анимации: рисуем
+function draw(now) {
+  const f = TeoActor.frame(actor, now, TeoLife.view(st, now))
+  // f.room === viewRoom ? рисуем Тео в этой комнате : не рисуем (он за стеной)
+  requestAnimationFrame(draw)
+}
+
+// 3) действие игрока
+const res = TeoLife.feed(st, TeoLife.bestFood(st, now), now, tz); st = res.state
+const out = TeoActor.onCare(actor, 'feed', res, now, TeoLife.view(st, now), { rand: Math.random, viewRoom, tz })
+actor = out.actor; out.events.forEach(handleEvent)
+
+// 4) касание
+const t = TeoActor.tap(actor, { kind: 'prop', id: 'food-bowl' }, now, view, ctx)   // t.want === 'feed' → выполнить шаг 3
+```
+
+Когда пришло событие `{ type: 'greeted' }`, вызови `st = TeoLife.greeted(st, now)`, чтобы Тео не здоровался повторно.
+
+## Что в кадре: `TeoActor.frame(actor, now, view)`
+
+| Поле | Что значит |
+|---|---|
+| `room`, `x`, `d`, `facing` | Где Тео: комната, `x` 0…1 слева направо, `d` глубина (0 дальняя стена, 1 ближний край), куда смотрит (`left` / `right`) |
+| `moving`, `gait` | Идёт ли и какая походка: `crawl`, `wobble-walk`, `walk`, `run` |
+| `action` | Что рисовать (список в `ART.md`, раздел 5.5) |
+| `emotion` | Мимика: `heads-core` или `heads-extra` |
+| `pose` | Какие детали показать: `source: 'rig' \| 'act'`, `torso`, `legsF`, `legsB`, `tail`, `ears`, `pitch`, `head: { sheet, cell }`; для `act` ещё `act` (имя листа) |
+| `bubble` | Значок в облачке над Тео (`food, water, fun, clean, teeth, energy, medicine`) или `null` |
+| `look` | Куда смотрит голова: `player, window, food-bowl, water-bowl, toy-basket, ball, phone, bag, sink, tub, door` или `null` |
+| `carry` | `'ball'`, если несёт мячик в зубах |
+| `wet` | Мокрый (25 с после ванны) |
+| `sleeping` | Спит |
+| `blink`, `earTwitch` | Короткие булевы на 140 мс: моргнуть, дёрнуть ухом |
+| `breath` | 0…1, дыхание: грудка вверх и вниз |
+| `props` | Состояние предметов: `food-bowl` и `water-bowl` (`empty, half, full`), `tub` (`empty, water, foam`) |
+| `ball` | Где мячик: `{ room, x, d, carried }` |
+
+`TeoActor.scene(view, now, tz)` отдельно говорит про дом: `night`, `window` (`day|night`), `lamp` (`on|off`), `bed` (`basket` для newborn и baby, `dog`, `dog-pillow`), `toy` (куплен мячик), `phone` (`glow|idle`), `tint` (`sick` или `null`), `room` (`dim` пока Тео спит).
+
+## События `advance` и `onCare`
+
+| `type` | Поля | Когда |
+|---|---|---|
+| `walk` | `from, to, ms, gait` | Тео пошёл в другую комнату или к предмету (`to` — комната назначения) |
+| `fx` | `name, room, x, d` | Эффект из `fx-a/fx-b`: `heart, sparkle, z, bubbles, drops, crumbs, dust, plus, confetti, rejuvenate, sweat, exclaim, note` |
+| `sound` | `name` | Звук, если когда-нибудь добавим: `crunch, lap, bark, whimper, snore, yawn, sniff, shake, huff` |
+| `prop` | `id, state` | Предмет сменил вид (миска наполнилась, пена в ванне) |
+| `greeted` | | Тео поздоровался после долгого перерыва |
+
+## Касания: `TeoActor.tap(actor, target, now, view, ctx)`
+
+| `target` | Что делает Тео | `want` (что вызвать в `TeoLife`) |
+|---|---|---|
+| `{ kind: 'teo' }` | Ничего сам. Если не спит, просит погладить | `pet` (спит: `null`) |
+| `{ kind: 'prop', id: 'food-bowl' }` | | `feed` (еду выбирает `TeoLife.bestFood`) |
+| `'water-bowl'`, `'tub'`, `'sink'`, `'bed'`, `'phone'`, `'bag'` | | `drink`, `bath`, `brush`, `toggleSleep`, `play` (открыть «три в ряд»), `shop` (открыть магазин) |
+| `'toy-basket'` | Приносит мячик (если куплен) или роется в корзине | `null` |
+| `'window'` | Идёт к окну, смотрит | `null` |
+| `{ kind: 'floor', room, x, d }` | Подходит к игроку в эту точку и виляет хвостом | `null` |
+
+## Характер по возрасту
+
+| Возраст | Ходит | Любит |
+|---|---|---|
+| newborn | ползёт (`crawl`, 0,06 ширины комнаты в секунду) | лежать, пищать, зевать, ползать по главной комнате |
+| baby | переваливается (`wobble-walk`) | сидеть, нюхать, кувыркаться, неуклюже ходить |
+| puppy | идёт и бегает | носиться, гоняться за хвостом, играть с мячиком, кувыркаться |
+| teen | идёт и бегает | нюхать, играть, смотреть в окно, потягиваться, почёсываться |
+| young, adult | идёт, иногда бегает | сидеть, нюхать, смотреть в окно, потягиваться, вилять хвостом |
+| senior | идёт медленно (бегать не бегает) | лежать, смотреть в окно, зевать |
+
+Просит ли Тео еду, воду, ванну: решает `brain.js` по `wants` (вода важнее еды, еда важнее радости, потом ванна и зубки).
+Чем выше привязанность (`view.bond`, 0…100, растёт от ухода и поглаживания, падает, если Тео долго в плохом состоянии), тем чаще он идёт за игроком в другую комнату и радостнее здоровается.
+Если не заходили больше 30 минут, Тео здоровается: радостно (прыгает, лает, виляет) или виновато (сидит, просит), смотря на потребности и привязанность.
+
+## Точки и предметы: `TeoWorld`
+
+Стартовые позиции в `world.js` (комнаты `kitchen`, `main`, `bath`, места `food-bowl, water-bowl, bed, toy-basket, ball, window, phone, bag, tub, sink, mat, center, door`). Когда Codex нарисует комнаты, он пишет настоящие точки в `art/manifest.json`, раздел `world` (формат в `ART.md`, раздел 3), и в браузере вызывается `TeoWorld.configure(manifest.world)` один раз при старте.
+Скорости ходьбы (ширин комнаты в секунду): ползком 0,06; валкой походкой 0,12; щенок идёт 0,26, бежит 0,7; взрослый 0,28 и 0,8; старичок 0,17.
+
+## Новое в `TeoLife`
+
+`view.bond` (привязанность), `view.away` (`{ ms, at }`, если игрока не было дольше 5 минут), `TeoLife.greeted(st, now)`, `TeoLife.bestFood(st, now)`.

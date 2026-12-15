@@ -94,35 +94,44 @@
     return { room, spot, action, emotion, ms, why, bubble: bubble || null, path: path(here, room), travelMs: travelMs(here, room) }
   }
 
+  // Что сейчас важнее всего: 'sleeping' | 'sick' | 'need-<id>' | 'tired' | 'ok'
+  function situation(view) {
+    if (view.sleeping) return 'sleeping'
+    if (view.sick) return 'sick'
+    let best = null
+    for (const a of ASK) {
+      const n = view.needs.find(x => x.id === a.need)
+      if (!n || n.hidden || !n.low) continue
+      const score = a.weight * 100 + (30 - n.value)
+      if (!best || score > best.score) best = { a, score }
+    }
+    if (best) return 'need-' + best.a.need
+    const energy = view.needs.find(n => n.id === 'energy')
+    if (energy && energy.value < 20) return 'tired'
+    return 'ok'
+  }
+
   function decide(view, ctx) {
     const c = ctx || {}
     const rand = c.rand || (() => 0.5)
     const here = c.here && ROOMS.includes(c.here.room) ? c.here.room : 'main'
     const stage = view.stage.id
     const need = id => view.needs.find(n => n.id === id)
+    const sit = situation(view)
 
-    if (view.sleeping) return intent(here, 'main', 'bed', 'sleep', 'sleep', 0, 'sleeping')
-    if (view.sick) return intent(here, 'main', 'bed', 'lie-sick', 'sick', 0, 'sick', 'medicine')
-
-    // Просит самое важное из того, чего не хватает.
-    let best = null
-    for (const a of ASK) {
-      const n = need(a.need)
-      if (!n || n.hidden || !n.low) continue
-      const score = a.weight * 100 + (30 - n.value)
-      if (!best || score > best.score) best = { a, score }
-    }
-    if (best) {
-      const a = best.a
+    if (sit === 'sleeping') return intent(here, 'main', 'bed', 'sleep', 'sleep', 0, 'sleeping')
+    if (sit === 'sick') return intent(here, 'main', 'bed', 'lie-sick', 'sick', 0, 'sick', 'medicine')
+    if (sit.startsWith('need-')) {
+      const a = ASK.find(x => x.need === sit.slice(5))
       const young = stage === 'newborn' || stage === 'baby'
       const emotion = young && (a.need === 'food' || a.need === 'water') ? 'cry' : ASK_EMOTION[a.need]
-      return intent(here, a.room, a.spot, 'ask', emotion, 0, 'need-' + a.need, a.bubble)
+      return intent(here, a.room, a.spot, 'ask', emotion, 0, sit, a.bubble)
     }
-    const energy = need('energy')
-    if (energy && energy.value < 20) return intent(here, 'main', 'bed', 'yawn', 'yawn', 0, 'tired', 'energy')
+    if (sit === 'tired') return intent(here, 'main', 'bed', 'yawn', 'yawn', 0, 'tired', 'energy')
 
     // Идёт за игроком, если тот листает в другую комнату.
-    if (c.viewRoom && ROOMS.includes(c.viewRoom) && c.viewRoom !== here && rand() < 0.7) {
+    const followP = 0.45 + (typeof view.bond === 'number' ? view.bond : 50) * 0.0055 // чем сильнее привязан, тем чаще идёт за игроком
+    if (c.viewRoom && ROOMS.includes(c.viewRoom) && c.viewRoom !== here && rand() < followP) {
       const walk = stage === 'newborn' ? 'crawl' : stage === 'baby' ? 'wobble-walk' : 'walk'
       return intent(here, c.viewRoom, 'center', walk, 'joy', 0, 'follow')
     }
@@ -136,7 +145,10 @@
     }
     const action = pickWeighted(weights, rand)
     const def = IDLE[action]
-    const room = def.rooms.includes(here) ? here : def.rooms[0]
+    // иногда уходит гулять в другую комнату, если это дело там возможно
+    const others = def.rooms.filter(r => r !== here)
+    const wander = def.rooms.includes(here) && others.length > 0 && rand() < 0.25
+    const room = wander ? others[Math.floor(rand() * others.length) % others.length] : def.rooms.includes(here) ? here : def.rooms[0]
     const ms = Math.round(def.ms[0] + rand() * (def.ms[1] - def.ms[0]))
     const spot = room === here && def.spot !== 'window' ? def.spot : def.spot === 'window' ? 'window' : def.spot
     const lowMood = view.needs.filter(n => !n.hidden).reduce((s, n) => s + n.value, 0) / view.needs.filter(n => !n.hidden).length < 45
@@ -150,6 +162,6 @@
     SPOTS: Object.freeze(JSON.parse(JSON.stringify(SPOTS))),
     ACTIONS: Object.freeze(Object.keys(IDLE).concat(['sleep', 'lie-sick', 'ask', 'yawn', 'walk', 'crawl', 'wobble-walk'])
       .filter((v, i, a) => a.indexOf(v) === i)),
-    path, travelMs, decide
+    path, travelMs, situation, decide
   })
 })
