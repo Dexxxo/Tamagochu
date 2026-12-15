@@ -508,7 +508,7 @@
       night,
       window: night ? 'night' : 'day',
       lamp: night ? 'on' : 'off',
-      bed: young ? 'basket' : view.owned.pillow ? 'dog-pillow' : 'dog',
+      bed: view.owned.pillow ? 'dog-pillow' : 'basket', // Тео всегда новорождённый: корзинка, а после покупки подушка
       toy: !!view.owned.ball,
       phone: view.wants.includes('fun') ? 'glow' : 'idle',
       tint: view.sick ? 'sick' : null,

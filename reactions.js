@@ -33,7 +33,8 @@
     idle_beg: { emotion: 'beg', action: 'beg', ms: 2000, priority: 1 }, // игрок молчит 30 секунд, а Тео проголодался
     win: { emotion: 'laugh', action: 'jump', ms: 2500, priority: 5 }, // уровень пройден
     lose: { emotion: 'sadness', action: 'sit', ms: 2000, priority: 5 }, // ходы кончились
-    grow: { emotion: 'laugh', action: 'spin', ms: 3000, priority: 6 }, // Тео подрос
+    mood_shift: { emotion: 'sadness', action: 'yawn', ms: 2200, priority: 5 }, // счётчик жизни перешёл в следующую фазу: стал спокойнее, устал или ослаб
+    faded: { emotion: 'sleep', action: 'sleep', ms: 0, priority: 7 }, // счётчик дошёл до нуля: крепко спит, будит эликсир
     tired: { emotion: 'drowsy', action: 'yawn', ms: 1800, priority: 4 }, // силы закончились, нужно спать
     sleeping: { emotion: 'sleep', action: 'sleep', ms: 0, priority: 0 }, // 0 = пока не проснётся
 
@@ -99,10 +100,14 @@
     }
   }
 
+  const PHASE_ORDER = ['joy', 'calm', 'tired', 'weak', 'faded']
+
   // Что показать, когда тик перевёл Тео из одного состояния в другое. before, after — TeoLife.view().
   function forChange(before, after) {
     const out = []
-    if (after.stage.index > before.stage.index) out.push(reactionFor('grow'))
+    const pb = before.life && before.life.phase, pa = after.life && after.life.phase
+    if (after.faded && !before.faded) out.push(reactionFor('faded'))
+    else if (pb && pa && pb !== pa && PHASE_ORDER.indexOf(pa) > PHASE_ORDER.indexOf(pb)) out.push(reactionFor('mood_shift'))
     if (!before.sick && after.sick) out.push(reactionFor('got_sick'))
     if (before.sick && !after.sick) out.push(reactionFor('cured'))
     if (!before.sleeping && after.sleeping) out.push(reactionFor('care_sleep'))
