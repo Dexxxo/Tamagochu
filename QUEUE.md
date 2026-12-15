@@ -69,8 +69,8 @@
 ## Блок H. Цельные анимации Тео (как act-bow)
 Карточки в `prompts/T50.md`, проверка гифкой: `python3 tools/act_gif.py newborn <имя>`. Каждую можно сдавать отдельно.
 - [x] **T50 newborn: sit, wag, eat, drink, beg** (самые частые). Зависит от: нет.
-- [ ] **T51 newborn: yawn, bark, happy-jump, sniff, scratch.** Зависит от: нет.
-- [ ] **T52 newborn: pet, lie-down, get-up, sneeze.** Зависит от: нет.
+- [x] **T51 newborn: yawn, bark, happy-jump, sniff, scratch.** Зависит от: нет.
+- [ ] **T52 newborn: pet, sneeze (lie-down и get-up готовы в T51).** Зависит от: нет.
 - [ ] **T53 других возрастов: те же 14 анимаций** после «да» по newborn, по мере появления комплектов T12–T25.
 
 ## Что Codex должен знать про эту очередь
