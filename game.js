@@ -124,7 +124,7 @@
     const dx = p.x - drag.x0
     if (!drag.moved && Math.abs(dx) > 12) drag.moved = true
     if (drag.moved) {
-      cam = Math.max(-0.15, Math.min(2.15, drag.cam0 - dx / W))
+      cam = Math.max(-0.15, Math.min(2.15, drag.cam0 - dx / RD.layout(W, H).wR))
       const t = performance.now()
       drag.v = (p.x - drag.last) / Math.max(1, t - drag.lastT)
       drag.last = p.x; drag.lastT = t
@@ -153,7 +153,7 @@
       if (h.kind === 'button') { if (h.id === 'btn-shop') openShop(); else openPlay(); return }
       let target
       if (h.kind === 'floor') {
-        const fp = RD.floorPoint(h, px, py, H, W)
+        const fp = RD.floorPoint(h, px, py)
         target = { kind: 'floor', room: RD.ROOMS[ri], x: fp.x, d: fp.d }
       } else target = { kind: h.kind, id: h.id }
       const r = A.tap(actor, target, now, view, ctxFor())

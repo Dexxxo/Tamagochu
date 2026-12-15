@@ -20,7 +20,7 @@
   const LENGTH = { newborn: 180, baby: 240, puppy: 300, teen: 360, young: 400, adult: 420, senior: 420 }
   // Тео крупнее, чем «в натуральную величину», пока он маленький: чем младше, тем больше добавка.
   // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
-  const BOOST = { newborn: 1.85, baby: 1.5, puppy: 1.25, teen: 1.1, young: 1.05, adult: 1.0, senior: 1.0 }
+  const BOOST = { newborn: 1.6, baby: 1.4, puppy: 1.2, teen: 1.08, young: 1.03, adult: 1.0, senior: 1.0 }
   const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊' } // ЗАГЛУШКА
 
   const lerp = (a, b, t) => a + (b - a) * t
@@ -155,40 +155,47 @@
   }
 
   // ---------- сцена ----------
+  // Камера «на весь экран по высоте»: комната растянута так, чтобы пол и Тео были крупно, а по бокам камера плавно
+  // следует за Тео внутри комнаты. Верх комнаты слегка обрезан (потолок), низ уходит под кнопки.
+  const TOP_CROP = 0.08
+  const pan = {}
+  function layout(W, H) {
+    const k = Math.max(H / (ROOM_H * (1 - TOP_CROP)), W / ROOM_W)
+    const roomH = ROOM_H * k
+    return { k, roomH, wR: ROOM_W * k, oy: -TOP_CROP * roomH }
+  }
+
   function draw(ctx, W, H, s) {
     const assets = s.assets
     const man = assets.manifest
-    const k = W / ROOM_W
-    const roomH = ROOM_H * k
-    const oy = Math.round((H - roomH) / 2)
+    const { k, roomH, wR, oy } = layout(W, H)
     const hits = []
     ctx.clearRect(0, 0, W, H)
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
 
+    // сдвиг внутри каждой комнаты: следим за Тео, плавно
+    const maxPan = Math.max(0, wR - W)
     for (let ri = 0; ri < ROOMS.length; ri++) {
-      const X = Math.round((ri - s.cam) * W)
-      if (X > W || X + W < 0) continue
+      let target = maxPan / 2
+      if (s.frame.room === ROOMS[ri]) target = Math.min(maxPan, Math.max(0, s.frame.x * wR - W / 2))
+      pan[ri] = pan[ri] == null ? target : pan[ri] + (target - pan[ri]) * 0.08
+    }
+    const leftOf = ri => ri * wR + pan[ri]
+    const lo = Math.max(0, Math.min(2, Math.floor(s.cam)))
+    const hi = Math.min(2, lo + 1)
+    let camLeft
+    if (s.cam < 0) camLeft = leftOf(0) + s.cam * wR
+    else if (s.cam > 2) camLeft = leftOf(2) + (s.cam - 2) * wR
+    else camLeft = leftOf(lo) + (leftOf(hi) - leftOf(lo)) * (s.cam - lo)
+
+    for (let ri = 0; ri < ROOMS.length; ri++) {
+      const X = Math.round(ri * wR - camLeft)
+      if (X > W || X + wR < 0) continue
       const room = ROOMS[ri]
       const bg = assets.img['room:' + room]
       if (!bg) continue
-      // поля сверху и снизу (на высоких телефонах): зеркальное продолжение картинки, к краю темнее. ЗАГЛУШКА: нужны полоски потолка и пола от Codex
-      if (oy > 0) {
-        const edge = (srcY, dstY, dstH, flip) => {
-          const sh = Math.min(ROOM_H * 0.35, dstH / k)
-          ctx.save()
-          ctx.beginPath(); ctx.rect(X, dstY, W + 1, dstH); ctx.clip()
-          if (flip === 'top') { ctx.translate(0, oy); ctx.scale(1, -1); ctx.drawImage(bg, 0, 0, ROOM_W, sh, X, 0, W + 1, sh * k) }
-          else { ctx.translate(0, oy + roomH); ctx.scale(1, -1); ctx.drawImage(bg, 0, ROOM_H - sh, ROOM_W, sh, X, 0, W + 1, sh * k) }
-          ctx.restore()
-          const g = ctx.createLinearGradient(0, flip === 'top' ? oy : oy + roomH, 0, flip === 'top' ? 0 : H)
-          g.addColorStop(0, 'rgba(60,30,10,0)'); g.addColorStop(1, 'rgba(60,30,10,0.55)')
-          ctx.fillStyle = g; ctx.fillRect(X, dstY, W + 1, dstH)
-        }
-        edge(0, 0, oy, 'top')
-        edge(0, oy + roomH, H - oy - roomH, 'bottom')
-      }
-      ctx.drawImage(bg, X, oy, W + 1, roomH)
+      ctx.drawImage(bg, X, oy, wR + 1, roomH)
       const floor = man.rooms[room].floor
       const layers = []
 
@@ -198,34 +205,32 @@
         const img = assets.img['prop:' + id]
         if (!img) continue
         const wid = p.worldId
-        // какое состояние показывать
         if (/^bowl-food-/.test(id) && id !== 'bowl-food-' + (s.frame.props['food-bowl'] || 'empty')) continue
         if (/^bowl-water-/.test(id) && id !== 'bowl-water-' + (s.frame.props['water-bowl'] || 'empty')) continue
         if (/^tub-(front|back)-/.test(id) && !id.endsWith('-' + (s.frame.props.tub || 'empty'))) continue
         const w = img.width * p.scale * k
         const h = img.height * p.scale * k
-        const x = X + p.pos[0] * W
+        const x = X + p.pos[0] * wR
         const y = oy + p.pos[1] * roomH
         let sortY = p.pos[1]
         if (/^tub-back/.test(id)) sortY -= 1
-        let draw = () => ctx.drawImage(img, x - w / 2, y - h, w, h)
+        let drawFn = () => ctx.drawImage(img, x - w / 2, y - h, w, h)
         if (wid === 'phone' && s.scene.phone === 'glow') {
-          const inner = draw
-          draw = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
+          const inner = drawFn
+          drawFn = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
         }
-        layers.push({ y: sortY, draw, bed: wid === 'bed' })
+        layers.push({ y: sortY, draw: drawFn, bed: wid === 'bed' })
         if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
       }
-      // окно как предмет касания
       const win = man.world.props.window
-      if (win && win.room === room) hits.push({ id: 'window', kind: 'prop', room: ri, x: X + (win.x - 0.2) * W, y: oy + 0.15 * roomH, w: 0.4 * W, h: 0.3 * roomH })
+      if (win && win.room === room) hits.push({ id: 'window', kind: 'prop', room: ri, x: X + (win.x - 0.2) * wR, y: oy + 0.15 * roomH, w: 0.4 * wR, h: 0.3 * roomH })
 
       // Тео в этой комнате
       if (s.frame.room === room) {
         const fl = floorAt(floor, s.frame.d)
-        const px = X + s.frame.x * W
+        const px = X + s.frame.x * wR
         const py = oy + fl.y * roomH
-        const bedNear = s.frame.action === 'sleep' || s.frame.action === 'lie-sick' || (s.frame.x > 0.2 && s.frame.x < 0.46 && s.frame.d > 0.7 && s.frame.d < 0.78 && room === 'main')
+        const bedNear = room === 'main' && s.frame.x > 0.2 && s.frame.x < 0.46 && s.frame.d > 0.7 && s.frame.d < 0.78
         layers.push({
           y: fl.y,
           teo: true,
@@ -244,7 +249,7 @@
       for (const l of layers) l.draw()
 
       // касание пола: вся нижняя часть комнаты
-      hits.unshift({ id: 'floor', kind: 'floor', room: ri, x: X, y: oy + 0.58 * roomH, w: W, h: 0.4 * roomH, floor })
+      hits.unshift({ id: 'floor', kind: 'floor', room: ri, x: X, y: oy + 0.58 * roomH, w: wR, h: 0.42 * roomH, floor, roomH, oy })
     }
 
     drawHud(ctx, W, H, s, hits, k)
@@ -253,7 +258,7 @@
 
   // ЗАГЛУШКА: облачко-мысль над Тео (заменить на art/ui/bubble.webp и значки)
   function drawBubble(ctx, x, y, icon, k) {
-    const r = 34 * k * 1.6
+    const r = 34 * k * 1.1
     ctx.save()
     ctx.fillStyle = 'rgba(255,255,255,0.92)'
     ctx.strokeStyle = 'rgba(160,120,80,0.5)'
@@ -326,15 +331,13 @@
     ctx.closePath()
   }
 
-  // Экранные координаты → (комната, x, d) по полу. Нужно для касания пола.
-  function floorPoint(hit, px, py, H, W) {
-    const k = W / ROOM_W
-    const oy = Math.round((H - ROOM_H * k) / 2)
-    const yy = (py - oy) / (ROOM_H * k)
+  // Экранные координаты → (x, d) по полу выбранной комнаты. Нужно для касания пола.
+  function floorPoint(hit, px, py) {
+    const yy = (py - hit.oy) / hit.roomH
     const f = hit.floor
     const t = (yy - f.farY) / (f.nearY - f.farY)
-    return { x: clamp((px - hit.x) / W, 0, 1), d: clamp(0.58 + t * 0.36, 0.58, 0.94) }
+    return { x: clamp((px - hit.x) / hit.w, 0, 1), d: clamp(0.58 + t * 0.36, 0.58, 0.94) }
   }
 
-  return Object.freeze({ ROOMS, ROOM_W, ROOM_H, BOOST, LENGTH, load, draw, drawTeo, floorAt, floorPoint })
+  return Object.freeze({ ROOMS, ROOM_W, ROOM_H, BOOST, LENGTH, load, draw, layout, drawTeo, floorAt, floorPoint })
 })
