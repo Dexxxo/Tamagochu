@@ -192,14 +192,10 @@
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
 
-    // сдвиг внутри каждой комнаты: следим за Тео, плавно
+    // Камера внутри комнаты стоит по центру и не следит за Тео. Двигается только при свайпе (s.cam) между комнатами.
+    // Целые пиксели: без дробной части картинка не дрожит ни при ходьбе, ни при смене размера окна.
     const maxPan = Math.max(0, wR - W)
-    for (let ri = 0; ri < ROOMS.length; ri++) {
-      let target = maxPan / 2
-      // камера лишь слегка тянется за Тео, чтобы все предметы оставались в кадре
-      if (s.frame.room === ROOMS[ri]) target = Math.min(maxPan, Math.max(0, maxPan / 2 + (s.frame.x - 0.5) * wR * 0.12))
-      pan[ri] = pan[ri] == null ? target : pan[ri] + (target - pan[ri]) * 0.08
-    }
+    for (let ri = 0; ri < ROOMS.length; ri++) pan[ri] = Math.round(maxPan / 2)
     const leftOf = ri => ri * wR + pan[ri]
     const lo = Math.max(0, Math.min(2, Math.floor(s.cam)))
     const hi = Math.min(2, lo + 1)
@@ -262,13 +258,13 @@
         const py1 = propY(p.pos[1])
         const y = oy + py1 * roomH
         let sortY = py1
-        if (/^tub-back/.test(id)) sortY -= 1
+        if (/^tub-back/.test(id)) sortY -= 0.0002 // обе половины ванны сортируются вместе с Тео, пока он не в воде
         let drawFn = () => ctx.drawImage(img, x - w / 2, y - h, w, h)
         if (wid === 'phone' && s.scene.phone === 'glow') {
           const inner = drawFn
           drawFn = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
         }
-        layers.push({ y: sortY, draw: drawFn })
+        layers.push({ y: sortY, tubBack: /^tub-back/.test(id), tubFront: /^tub-front/.test(id), draw: drawFn })
         if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
       }
       // лежанка: слой back до Тео, слой front после (Тео «лежит внутри»)
@@ -301,9 +297,23 @@
         const fl = floorAt(floor, s.frame.d)
         const px = X + s.frame.x * wR
         const py0 = oy + fl.y * roomH
+        // Вход в лежанку и в ванну только если Тео пришёл в своё место и занят делом, а не просто близко.
+        // inB / inT от 0 до 1: плавно растёт, пока Тео подходит к месту и обратно, пока уходит.
+        const near = (spot, kx, kd) => {
+          if (!spot) return 0
+          const e = Math.hypot((s.frame.x - spot.x) / kx, (s.frame.d - spot.d) / kd)
+          return clamp(1.6 - e * 1.6, 0, 1) // 1 в самом месте, 0 на расстоянии kx
+        }
+        const BED_ACT = { sleep: 1, lie: 1, 'lie-sick': 1, spin: 1, yawn: 1, 'sleep-curl': 1 }
         const bs = man.world.spots.main && man.world.spots.main.bed
-        const inBed = room === 'main' && bs && Math.abs(s.frame.x - bs.x) < 0.14 && Math.abs(s.frame.d - bs.d) < 0.08
-        const lift = inBed && bedGeo ? bedGeo.h * 0.14 : 0
+        const ts = man.world.spots.bath && man.world.spots.bath.tub
+        let inB = room === 'main' && bedGeo ? near(bs, 0.16, 0.09) : 0
+        let inT = room === 'bath' ? near(ts, 0.16, 0.09) : 0
+        // стоит просто рядом (не спит, не купается) — не внутри: рисуем снаружи по глубине
+        if (!s.frame.moving && inB > 0 && !BED_ACT[s.frame.action]) inB = 0
+        if (!s.frame.moving && inT > 0 && s.frame.action !== 'bath') inT = 0
+        inB = inB * inB * (3 - 2 * inB); inT = inT * inT * (3 - 2 * inT)
+        const lift = bedGeo ? bedGeo.h * 0.14 * inB : 0
         const py = py0 - lift
         layers.push({
           y: fl.y,
@@ -319,9 +329,13 @@
             }
           }
         })
-        if (inBed && bedGeo) {
+        if (inB > 0.5 && bedGeo) {
           // Тео в лежанке: задний слой под ним, передний борт поверх
           for (const l of layers) { if (l.bedBack || l.bed) l.y = -1; if (l.bedFront) l.y = 5 }
+        }
+        if (inT > 0.5) {
+          // Тео в ванне: задняя стенка под ним, передняя поверх
+          for (const l of layers) { if (l.tubBack) l.y = -1; if (l.tubFront) l.y = 5 }
         }
       }
       layers.sort((a, b) => a.y - b.y)

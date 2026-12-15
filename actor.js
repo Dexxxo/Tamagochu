@@ -44,13 +44,13 @@
     const seed = o.seed != null ? o.seed : (now % 100000)
     return {
       v: 1, seed, stage: 'newborn',
-      room: o.room || 'main', x: 0.5, d: 0.78, facing: 'right',
+      room: o.room || 'main', x: 0.5, d: 0.9, facing: 'right',
       plan: null, step: null, stepStart: now, stepEnd: now,
       script: [], kind: 'idle', sitKey: '',
       action: 'idle', emotion: 'joy', bubble: null, look: null,
       asleep: false, greeted: 0, wetUntil: 0,
       props: Object.assign({}, PROP_START),
-      ball: { room: 'main', x: 0.64, d: 0.78, carried: false }
+      ball: { room: 'main', x: 0.62, d: 0.9, carried: false }
     }
   }
 
@@ -150,7 +150,7 @@
     return atSpot(a, room, id) ? [] : [go(room, id, mode)]
   }
 
-  function roam(a, room, rand) { return W.roamPoint(room, rand) }
+  function roam(a, room, rand) { return W.roamPoint(room, rand, a.stage) }
 
   function scriptFor(a, intent, view, ctx) {
     const rand = ctx.rand
@@ -234,7 +234,7 @@
       }
       case 'play-toy':
         steps.push(...gotoSpotBall(a), doing('sniff', 'curiosity', 700), doing('sniff', 'joy', 200, { ball: 'carry' }))
-        steps.push(go('main', W.roamPoint('main', rand), 'walk'), doing('wag', 'joy', 400, { ball: 'drop' }))
+        steps.push(go('main', W.roamPoint('main', rand, stage), 'walk'), doing('wag', 'joy', 400, { ball: 'drop' }))
         steps.push(doing('play-toy', 'joy', ms, { fx: 'note' }), doing('jump', 'laugh', 900))
         break
       case 'bring-toy':

@@ -129,7 +129,7 @@ test('любое решение корректно: комната, путь, м
           assert.ok(r.ms >= 0)
           assert.ok(r.path[0] === here && r.path[r.path.length - 1] === r.room)
           assert.equal(r.travelMs, (r.path.length - 1) * B.HOP_MS)
-          assert.ok(B.SPOTS[r.room].includes(r.spot) || r.spot === 'center' || r.spot === 'bed' || r.spot === 'window', r.spot)
+          assert.ok(B.SPOTS[r.room].includes(r.spot) || r.spot === 'center' || r.spot === 'bed' || r.spot === 'tub' || r.spot === 'sink' || r.spot === 'window', r.spot)
         }
       }
     }
