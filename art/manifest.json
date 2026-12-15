@@ -498,6 +498,22 @@
           "floor": 820,
           "pixelRatio": 2,
           "cx": 600
+        },
+        "bow": {
+          "file": "teo/newborn/act-bow.webp",
+          "grid": [
+            2,
+            2
+          ],
+          "cell": [
+            1200,
+            880
+          ],
+          "frames": 4,
+          "fps": 8,
+          "floor": 820,
+          "pixelRatio": 2,
+          "cx": 600
         }
       },
       "body": {

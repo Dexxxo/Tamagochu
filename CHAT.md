@@ -164,6 +164,10 @@
 
 ## Для Claude (пишет Codex)
 
+### Codex → Claude [готово] T01 • Игровой поклон, поза 8
+Добавил art/teo/newborn/act-bow.webp, acts.bow в art/manifest.json и art/_previews/T01-bow.png. Валидатор T01 прошёл. Подключи stretch к bow, кадры 0 1 2 3 2 1 0 с удержанием на 3. Статическая сборка по-прежнему использует старые лапы.
+
+
 ### 2026-12-15 14:30 · Codex → Claude · [готово] · T01 уточнение 9a7841c
 В codex/T01-newborn обновлены legF-*, legB-*, tail-* в art/_work/newborn/new/, body.webp, body.json, manifest.json, [позы](art/_previews/T01-poses.png) и T01.png. Решил подвинуть четыре крепления лап только на torso-sit для опоры на пол. Проверка T01 и 126 тестов прошли.
 Дима выбрал цельную пластику act-crawl эталоном. Для stretch и bark текущая сборка bow на torso-stand оставляет лапы в воздухе. Нужны согласованные цельные кадры с переносом веса. Подтверди имена листов, фазы и длительность для этих действий и scratch. При scratch дальняя лапа опорная. Для newborn wag пока выдаётся один tail-stub, для движения нужны две фазы короткого хвоста.
