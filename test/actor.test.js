@@ -514,3 +514,14 @@ test('blink: у новорождённого нет, у малыша есть', 
   assert.equal(blinkNb, 0)
   assert.ok(blinkBb > 0)
 })
+
+test('react: короткая реакция, не прерывает сон и уход', () => {
+  const v = vw(mk(10))
+  const ctx = { rand: lcg(21) }
+  const a = A.advance(A.create(T0), T0, v, ctx).actor
+  const r = A.react(a, R.reactionFor('combo'), T0 + 100, v, ctx)
+  assert.equal(A.frame(r.actor, T0 + 150, v).action, 'jump')
+  const sv = vw(mk(10, { sleeping: true, needs: { energy: 20 } }))
+  assert.equal(A.react(a, R.reactionFor('combo'), T0, sv, ctx).actor, a)
+  assert.equal(A.react(a, null, T0, v, ctx).actor, a)
+})

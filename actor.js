@@ -468,6 +468,18 @@
     return { actor, events: [], want: null }
   }
 
+
+  // Короткая реакция из reactions.js (радость от хода в «три в ряд» и т.п.): одна поза на ms.
+  // Не прерывает уход и сон. rule — { emotion, action, ms } из TeoReactions.
+  function react(actor, rule, now, view, ctx) {
+    if (!rule || !rule.action || view.sleeping || view.sick || actor.kind === 'care') return { actor, events: [] }
+    const c = Object.assign({ rand: Math.random }, ctx || {})
+    const a = interrupt(actor, now, view)
+    a.kind = 'care'
+    a.script = [doing(rule.action, rule.emotion, Math.max(300, rule.ms || 800), { look: 'player' })]
+    return advance(a, now, view, c)
+  }
+
   // ---------- кадр для отрисовки ----------
   function scene(view, now, tz) {
     const h = new Date(now + (tz || 0) * 60000).getUTCHours()
@@ -525,5 +537,5 @@
     }
   }
 
-  return Object.freeze({ GREET_MIN, WET_MS, WANT: Object.freeze(Object.assign({}, WANT)), create, advance, onCare, tap, frame, scene })
+  return Object.freeze({ GREET_MIN, WET_MS, WANT: Object.freeze(Object.assign({}, WANT)), create, advance, onCare, react, tap, frame, scene })
 })

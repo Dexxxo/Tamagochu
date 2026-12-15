@@ -1,0 +1,340 @@
+/* render.js — рисует дом и Тео на canvas из картинок Codex и кадров механики.
+ *
+ * Первая сборка экрана: Claude собрал, чтобы всё заработало. Дальше этот файл и CSS — территория Codex:
+ * можно менять вид, порядок слоёв, HUD, значки. Логику не трогаем: кадр Тео приходит готовым (TeoActor.frame).
+ * Места, помеченные «ЗАГЛУШКА», рисуются кодом и заменяются картинками Codex, когда они будут (ART.md, раздел 7).
+ *
+ *   const assets = await TeoRender.load('art/manifest.json')
+ *   const hits = TeoRender.draw(ctx, W, H, { cam, frame, scene, hud, now, view })
+ */
+(function (root, factory) {
+  const api = factory()
+  if (typeof module === 'object' && module.exports) module.exports = api
+  else root.TeoRender = api
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict'
+
+  const ROOMS = ['kitchen', 'main', 'bath']
+  const ROOM_W = 1080
+  const ROOM_H = 1620
+  const LENGTH = { newborn: 180, baby: 240, puppy: 300, teen: 360, young: 400, adult: 420, senior: 420 }
+  // Тео крупнее, чем «в натуральную величину», пока он маленький: чем младше, тем больше добавка.
+  // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
+  const BOOST = { newborn: 1.85, baby: 1.5, puppy: 1.25, teen: 1.1, young: 1.05, adult: 1.0, senior: 1.0 }
+  const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊' } // ЗАГЛУШКА
+
+  const lerp = (a, b, t) => a + (b - a) * t
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+
+  function loadImage(src) {
+    return new Promise((res, rej) => {
+      const im = new Image()
+      im.onload = () => res(im)
+      im.onerror = () => rej(new Error('Не загрузилась картинка: ' + src))
+      im.src = src
+    })
+  }
+
+  async function load(manifestUrl) {
+    const base = manifestUrl.replace(/[^/]*$/, '')
+    const manifest = await (await fetch(manifestUrl)).json()
+    const jobs = []
+    const img = {}
+    const add = (key, file) => { if (file && !img[key]) { img[key] = null; jobs.push(loadImage(base + file).then(im => { img[key] = im })) } }
+    for (const r of ROOMS) if (manifest.rooms[r]) add('room:' + r, manifest.rooms[r].day)
+    for (const [id, p] of Object.entries(manifest.props || {})) add('prop:' + id, p.file)
+    for (const [stage, kit] of Object.entries(manifest.teo || {})) {
+      if (!kit.body) continue
+      add(stage + ':body', kit.body.file)
+      add(stage + ':core', kit.headsCore.file)
+      add(stage + ':extra', kit.headsExtra.file)
+      if (kit.headsBlink && !kit.headsBlink.unused) add(stage + ':blink', kit.headsBlink.file)
+      for (const [name, a] of Object.entries(kit.acts || {})) add(stage + ':act:' + name, a.file)
+    }
+    await Promise.all(jobs)
+    return { manifest, img }
+  }
+
+  function kitFor(assets, stage) {
+    const kits = assets.manifest.teo
+    const has = s => kits[s] && kits[s].body
+    if (has(stage)) return { kit: kits[stage], kitStage: stage }
+    const order = ['newborn', 'baby', 'puppy', 'teen', 'young', 'adult', 'senior'].filter(has)
+    // ближайший готовый возраст: пока рисуем его в нужном размере (ЗАГЛУШКА, пока нет комплекта возраста)
+    const idx = order.indexOf(stage)
+    const pick = order.length ? order[0] : null
+    return pick ? { kit: kits[pick], kitStage: pick } : null
+  }
+
+  // y (доля высоты картинки комнаты) и масштаб по глубине d
+  function floorAt(floor, d) {
+    const t = clamp((d - 0.58) / (0.94 - 0.58), 0, 1)
+    return { y: lerp(floor.farY, floor.nearY, t), scale: lerp(floor.farScale, floor.nearScale, t) }
+  }
+
+  // ---------- Тео ----------
+  function partRect(kit, name) { return kit.body.parts[name] }
+
+  // Размеры сборки в «пикселях тела»: где пол и центр
+  function rigLayout(kit, parts) {
+    const T = partRect(kit, parts.torso)
+    const at = T.attach
+    let bottom = T.rect[3]
+    for (const [leg, key] of [[parts.legFN, 'legFN'], [parts.legFF, 'legFF'], [parts.legBN, 'legBN'], [parts.legBF, 'legBF']]) {
+      const p = partRect(kit, leg)
+      bottom = Math.max(bottom, at[key][1] + (p.rect[3] - p.pivot[1]))
+    }
+    return { T, at, ox: -T.rect[2] / 2, oy: -bottom }
+  }
+
+  function drawPart(ctx, bodyImg, kit, name, ax, ay, sc) {
+    const p = partRect(kit, name)
+    if (!p) return
+    const [rx, ry, rw, rh] = p.rect
+    ctx.drawImage(bodyImg, rx, ry, rw, rh, (ax - p.pivot[0]) * sc, (ay - p.pivot[1]) * sc, rw * sc, rh * sc)
+  }
+
+  function drawHead(ctx, assets, stageKey, kit, f, ax, ay, sc, blink) {
+    const sheetKey = f.parts.head.sheet === 'heads-core' ? 'headsCore' : 'headsExtra'
+    let m = kit[sheetKey]
+    let img = assets.img[stageKey + (sheetKey === 'headsCore' ? ':core' : ':extra')]
+    if (blink && kit.headsBlink && !kit.headsBlink.unused && kit.headsBlink.order.includes(f.parts.head.cell)) {
+      m = kit.headsBlink
+      img = assets.img[stageKey + ':blink']
+    }
+    const idx = m.order.indexOf(f.parts.head.cell)
+    if (idx < 0 || !img) return
+    const [cw, ch] = m.cell
+    const cols = m.grid[0]
+    const hs = m.scale * sc // экранный размер одного пикселя головы
+    const [nx, ny] = m.neck[idx]
+    ctx.drawImage(img, (idx % cols) * cw, Math.floor(idx / cols) * ch, cw, ch, ax * sc - nx * hs, ay * sc - ny * hs, cw * hs, ch * hs)
+  }
+
+  // Рисует Тео. px, py — точка пола под центром. sc — полный масштаб (экран / исходные пиксели).
+  function drawTeo(ctx, assets, stage, f, px, py, sc, now) {
+    const found = kitFor(assets, stage)
+    if (!found) return null
+    const { kit, kitStage } = found
+    const k = LENGTH[stage] / LENGTH[kitStage]
+    sc *= k
+    ctx.save()
+    ctx.translate(px, py)
+    if (f.facing === 'left') ctx.scale(-1, 1)
+    const breath = 1 + 0.012 * f.breath
+    ctx.scale(1, breath)
+    if (f.wet) ctx.filter = 'brightness(0.88) saturate(1.1) contrast(1.05)'
+    let box = { w: 200 * sc, h: 180 * sc }
+    if (f.parts.source === 'act') {
+      const a = kit.acts[f.parts.act]
+      const img = assets.img[kitStage + ':act:' + f.parts.act]
+      if (a && img) {
+        const fr = Math.floor((now / 1000) * a.fps) % a.frames
+        const cols = a.grid[0]
+        const [cw, ch] = a.cell
+        ctx.drawImage(img, (fr % cols) * cw, Math.floor(fr / cols) * ch, cw, ch, -300 * sc, -a.floor * sc, cw * sc, ch * sc)
+        box = { w: 220 * sc, h: 200 * sc }
+      }
+    } else {
+      const bodyImg = assets.img[kitStage + ':body']
+      const L = rigLayout(kit, f.parts)
+      const { T, at } = L
+      ctx.translate(L.ox * sc, L.oy * sc)
+      const legAt = (name, key) => drawPart(ctx, bodyImg, kit, name, at[key][0], at[key][1], sc)
+      legAt(f.parts.legBF, 'legBF'); legAt(f.parts.legFF, 'legFF')
+      // торс: левый верхний угол прямоугольника в начале координат
+      ctx.drawImage(bodyImg, T.rect[0], T.rect[1], T.rect[2], T.rect[3], 0, 0, T.rect[2] * sc, T.rect[3] * sc)
+      drawPart(ctx, bodyImg, kit, f.parts.tail, at.tail[0], at.tail[1], sc)
+      legAt(f.parts.legBN, 'legBN'); legAt(f.parts.legFN, 'legFN')
+      if (f.parts.neckwear && kit.body.parts[f.parts.neckwear]) drawPart(ctx, bodyImg, kit, f.parts.neckwear, at.ribbon[0], at.ribbon[1], sc)
+      drawHead(ctx, assets, kitStage, kit, f, at.head[0], at.head[1], sc, f.blink)
+      box = { w: T.rect[2] * 1.6 * sc, h: -L.oy * 1.7 * sc }
+    }
+    ctx.restore()
+    return box
+  }
+
+  // ---------- сцена ----------
+  function draw(ctx, W, H, s) {
+    const assets = s.assets
+    const man = assets.manifest
+    const k = W / ROOM_W
+    const roomH = ROOM_H * k
+    const oy = Math.round((H - roomH) / 2)
+    const hits = []
+    ctx.clearRect(0, 0, W, H)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+
+    for (let ri = 0; ri < ROOMS.length; ri++) {
+      const X = Math.round((ri - s.cam) * W)
+      if (X > W || X + W < 0) continue
+      const room = ROOMS[ri]
+      const bg = assets.img['room:' + room]
+      if (!bg) continue
+      // поля сверху и снизу (на высоких телефонах): зеркальное продолжение картинки, к краю темнее. ЗАГЛУШКА: нужны полоски потолка и пола от Codex
+      if (oy > 0) {
+        const edge = (srcY, dstY, dstH, flip) => {
+          const sh = Math.min(ROOM_H * 0.35, dstH / k)
+          ctx.save()
+          ctx.beginPath(); ctx.rect(X, dstY, W + 1, dstH); ctx.clip()
+          if (flip === 'top') { ctx.translate(0, oy); ctx.scale(1, -1); ctx.drawImage(bg, 0, 0, ROOM_W, sh, X, 0, W + 1, sh * k) }
+          else { ctx.translate(0, oy + roomH); ctx.scale(1, -1); ctx.drawImage(bg, 0, ROOM_H - sh, ROOM_W, sh, X, 0, W + 1, sh * k) }
+          ctx.restore()
+          const g = ctx.createLinearGradient(0, flip === 'top' ? oy : oy + roomH, 0, flip === 'top' ? 0 : H)
+          g.addColorStop(0, 'rgba(60,30,10,0)'); g.addColorStop(1, 'rgba(60,30,10,0.55)')
+          ctx.fillStyle = g; ctx.fillRect(X, dstY, W + 1, dstH)
+        }
+        edge(0, 0, oy, 'top')
+        edge(0, oy + roomH, H - oy - roomH, 'bottom')
+      }
+      ctx.drawImage(bg, X, oy, W + 1, roomH)
+      const floor = man.rooms[room].floor
+      const layers = []
+
+      // предметы комнаты
+      for (const [id, p] of Object.entries(man.props)) {
+        if (p.room !== room) continue
+        const img = assets.img['prop:' + id]
+        if (!img) continue
+        const wid = p.worldId
+        // какое состояние показывать
+        if (/^bowl-food-/.test(id) && id !== 'bowl-food-' + (s.frame.props['food-bowl'] || 'empty')) continue
+        if (/^bowl-water-/.test(id) && id !== 'bowl-water-' + (s.frame.props['water-bowl'] || 'empty')) continue
+        if (/^tub-(front|back)-/.test(id) && !id.endsWith('-' + (s.frame.props.tub || 'empty'))) continue
+        const w = img.width * p.scale * k
+        const h = img.height * p.scale * k
+        const x = X + p.pos[0] * W
+        const y = oy + p.pos[1] * roomH
+        let sortY = p.pos[1]
+        if (/^tub-back/.test(id)) sortY -= 1
+        let draw = () => ctx.drawImage(img, x - w / 2, y - h, w, h)
+        if (wid === 'phone' && s.scene.phone === 'glow') {
+          const inner = draw
+          draw = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
+        }
+        layers.push({ y: sortY, draw, bed: wid === 'bed' })
+        if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
+      }
+      // окно как предмет касания
+      const win = man.world.props.window
+      if (win && win.room === room) hits.push({ id: 'window', kind: 'prop', room: ri, x: X + (win.x - 0.2) * W, y: oy + 0.15 * roomH, w: 0.4 * W, h: 0.3 * roomH })
+
+      // Тео в этой комнате
+      if (s.frame.room === room) {
+        const fl = floorAt(floor, s.frame.d)
+        const px = X + s.frame.x * W
+        const py = oy + fl.y * roomH
+        const bedNear = s.frame.action === 'sleep' || s.frame.action === 'lie-sick' || (s.frame.x > 0.2 && s.frame.x < 0.46 && s.frame.d > 0.7 && s.frame.d < 0.78 && room === 'main')
+        layers.push({
+          y: fl.y,
+          teo: true,
+          draw: () => {
+            const sc = k * fl.scale * BOOST[s.stage]
+            const box = drawTeo(ctx, assets, s.stage, s.frame, px, py, sc, s.now)
+            if (box) {
+              hits.push({ id: 'teo', kind: 'teo', room: ri, x: px - box.w / 2, y: py - box.h, w: box.w, h: box.h })
+              if (s.frame.bubble) drawBubble(ctx, px, py - box.h - 10 * k, s.frame.bubble, k)
+            }
+          }
+        })
+        if (bedNear) for (const l of layers) if (l.bed) l.y = -1
+      }
+      layers.sort((a, b) => a.y - b.y)
+      for (const l of layers) l.draw()
+
+      // касание пола: вся нижняя часть комнаты
+      hits.unshift({ id: 'floor', kind: 'floor', room: ri, x: X, y: oy + 0.58 * roomH, w: W, h: 0.4 * roomH, floor })
+    }
+
+    drawHud(ctx, W, H, s, hits, k)
+    return hits
+  }
+
+  // ЗАГЛУШКА: облачко-мысль над Тео (заменить на art/ui/bubble.webp и значки)
+  function drawBubble(ctx, x, y, icon, k) {
+    const r = 34 * k * 1.6
+    ctx.save()
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'
+    ctx.strokeStyle = 'rgba(160,120,80,0.5)'
+    ctx.lineWidth = 2 * k
+    ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+    ctx.beginPath(); ctx.arc(x - r * 0.35, y + r * 0.12, r * 0.16, 0, Math.PI * 2); ctx.fill()
+    ctx.font = (r * 1.15) + 'px system-ui, sans-serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText(BUBBLE_ICON[icon] || '❔', x, y - r + 2)
+    ctx.restore()
+  }
+
+  // ЗАГЛУШКА: HUD по эскизу (плашка с монетой и возрастом, две кнопки). Заменить на hud-pill, btn-shop, btn-play.
+  function drawHud(ctx, W, H, s, hits, k) {
+    const h = s.hud
+    ctx.save()
+    const u = W / 390
+    const pw = W * 0.8, ph = 46 * u, px = (W - pw) / 2, py = Math.max(10, s.safeTop || 0) + 12 * u
+    ctx.fillStyle = 'rgba(255,248,232,0.94)'
+    ctx.shadowColor = 'rgba(80,40,10,0.25)'; ctx.shadowBlur = 8 * u
+    roundRect(ctx, px, py, pw, ph, ph / 2); ctx.fill()
+    ctx.shadowBlur = 0
+    ctx.fillStyle = '#F2B33D'
+    ctx.beginPath(); ctx.arc(px + ph * 0.55, py + ph / 2, ph * 0.3, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = '#5b3a1a'
+    ctx.font = `bold ${ph * 0.4}px system-ui, sans-serif`
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'left'
+    ctx.fillText(String(h.coins), px + ph * 1.0, py + ph / 2 + 2)
+    ctx.textAlign = 'right'
+    ctx.font = `600 ${ph * 0.3}px system-ui, sans-serif`
+    ctx.fillText(h.stageName + ' · ' + h.ageDays + ' ' + dayWord(h.ageDays), px + pw - ph * 0.45, py + ph / 2 + 2)
+    // точки комнат
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === Math.round(s.cam) ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.45)'
+      ctx.beginPath(); ctx.arc(W / 2 + (i - 1) * 16 * u, py + ph + 14 * u, 4.5 * u, 0, Math.PI * 2); ctx.fill()
+    }
+    // две кнопки
+    const bs = 68 * u
+    const by = H - bs - 28 * u
+    const gap = 18 * u
+    const bx1 = W / 2 - bs - gap / 2
+    const bx2 = W / 2 + gap / 2
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 10 * u
+    ctx.fillStyle = '#5CB85C'; roundRect(ctx, bx1, by, bs, bs, bs * 0.28); ctx.fill()
+    ctx.fillStyle = '#4aa8e8'; roundRect(ctx, bx2, by, bs, bs, bs * 0.28); ctx.fill()
+    ctx.shadowBlur = 0
+    ctx.font = `${bs * 0.5}px system-ui, sans-serif`
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'
+    ctx.fillText('🛍', bx1 + bs / 2, by + bs / 2 + 3)
+    ctx.fillText('📱', bx2 + bs / 2, by + bs / 2 + 3)
+    hits.push({ id: 'btn-shop', kind: 'button', room: -1, x: bx1, y: by, w: bs, h: bs })
+    hits.push({ id: 'btn-play', kind: 'button', room: -1, x: bx2, y: by, w: bs, h: bs })
+    ctx.restore()
+  }
+
+  function dayWord(n) {
+    const a = n % 10, b = n % 100
+    return b >= 11 && b <= 14 ? 'дней' : a === 1 ? 'день' : a >= 2 && a <= 4 ? 'дня' : 'дней'
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath()
+    ctx.moveTo(x + r, y)
+    ctx.arcTo(x + w, y, x + w, y + h, r)
+    ctx.arcTo(x + w, y + h, x, y + h, r)
+    ctx.arcTo(x, y + h, x, y, r)
+    ctx.arcTo(x, y, x + w, y, r)
+    ctx.closePath()
+  }
+
+  // Экранные координаты → (комната, x, d) по полу. Нужно для касания пола.
+  function floorPoint(hit, px, py, H, W) {
+    const k = W / ROOM_W
+    const oy = Math.round((H - ROOM_H * k) / 2)
+    const yy = (py - oy) / (ROOM_H * k)
+    const f = hit.floor
+    const t = (yy - f.farY) / (f.nearY - f.farY)
+    return { x: clamp((px - hit.x) / W, 0, 1), d: clamp(0.58 + t * 0.36, 0.58, 0.94) }
+  }
+
+  return Object.freeze({ ROOMS, ROOM_W, ROOM_H, BOOST, LENGTH, load, draw, drawTeo, floorAt, floorPoint })
+})
