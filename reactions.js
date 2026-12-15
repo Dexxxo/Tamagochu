@@ -13,6 +13,9 @@
 
   const EMOTIONS = ['joy', 'laugh', 'surprise', 'curiosity', 'sadness', 'guilt', 'fear', 'drowsy', 'sleep', 'bark', 'beg', 'pet']
 
+  // Дополнительные мимики из листа heads-extra.webp (см. ART.md, раздел 5.2)
+  const EXTRA_EMOTIONS = ['sick', 'refuse', 'wet', 'lick', 'eat-a', 'eat-b', 'drink-a', 'drink-b', 'brush-a', 'brush-b', 'yawn', 'cry']
+
   // action — что делает тело (рисует Codex): idle, wag, eat, jump, spin, sit, look-board, tilt, beg, yawn, sleep
   // priority — более важная реакция прерывает менее важную; одинаковая — не прерывает, пока идёт
   const RULES = {
@@ -32,7 +35,27 @@
     lose: { emotion: 'sadness', action: 'sit', ms: 2000, priority: 5 }, // ходы кончились
     grow: { emotion: 'laugh', action: 'spin', ms: 3000, priority: 6 }, // Тео подрос
     tired: { emotion: 'drowsy', action: 'yawn', ms: 1800, priority: 4 }, // силы закончились, нужно спать
-    sleeping: { emotion: 'sleep', action: 'sleep', ms: 0, priority: 0 } // 0 = пока не проснётся
+    sleeping: { emotion: 'sleep', action: 'sleep', ms: 0, priority: 0 }, // 0 = пока не проснётся
+
+    // Уход (TeoLife). eat/drink/brush показывают две мимики по очереди (a, b) каждые ~300 мс
+    care_eat: { emotion: 'eat-a', action: 'eat', ms: 2200, priority: 3 },
+    care_snack: { emotion: 'lick', action: 'eat', ms: 1600, priority: 3 },
+    care_drink: { emotion: 'drink-a', action: 'drink', ms: 2000, priority: 3 },
+    care_brush: { emotion: 'brush-a', action: 'brush', ms: 2600, priority: 3 },
+    care_bath: { emotion: 'wet', action: 'bath', ms: 3500, priority: 3 },
+    care_bath_done: { emotion: 'wet', action: 'shake', ms: 1500, priority: 3 }, // после ванны
+    care_pet: { emotion: 'pet', action: 'wag', ms: 1500, priority: 2 },
+    care_refuse: { emotion: 'refuse', action: 'refuse', ms: 1400, priority: 4 }, // не тот возраст
+    care_full: { emotion: 'refuse', action: 'refuse', ms: 1200, priority: 3 }, // сыт или чист
+    care_sleep: { emotion: 'drowsy', action: 'yawn', ms: 1800, priority: 4 }, // уложили
+    care_wake: { emotion: 'yawn', action: 'stretch', ms: 1800, priority: 4 }, // разбудили
+    coins: { emotion: 'joy', action: 'jump', ms: 900, priority: 2 }, // монеты на счёт
+    bought: { emotion: 'curiosity', action: 'sniff', ms: 1200, priority: 2 }, // покупка
+    medicine: { emotion: 'surprise', action: 'sit', ms: 1800, priority: 4 },
+    cured: { emotion: 'laugh', action: 'jump', ms: 2500, priority: 5 },
+    got_sick: { emotion: 'sick', action: 'lie-sick', ms: 0, priority: 5 }, // 0 = пока болеет
+    rejuvenated: { emotion: 'laugh', action: 'spin', ms: 3500, priority: 6 }, // эликсир
+    daily_gift: { emotion: 'joy', action: 'wag', ms: 1500, priority: 2 }
   }
 
   function reactionFor(name) {
@@ -51,6 +74,40 @@
     if (v('food') < 25) return { name: 'mood_hungry', emotion: 'beg', action: 'beg', ms: 0, priority: 0 }
     if (v('joy') < 25) return { name: 'mood_sad', emotion: 'sadness', action: 'sit', ms: 0, priority: 0 }
     return { name: 'mood_ok', emotion: 'joy', action: 'idle', ms: 0, priority: 0 }
+  }
+
+  // Реакция на результат действия TeoLife: ответ feed/drink/brush/bath/pet/toggleSleep/medicine/elixir/claimDaily.
+  // kind — имя действия; res — то, что вернула функция (ok, reason, item).
+  function forCare(kind, res) {
+    if (!res.ok) {
+      if (res.reason === 'not-for-age' || res.reason === 'no-teeth') return reactionFor('care_refuse')
+      if (res.reason === 'full' || res.reason === 'already-clean' || res.reason === 'not-tired') return reactionFor('care_full')
+      return null // нет товара, спит, остыл: ничего не показываем, интерфейс решает сам
+    }
+    switch (kind) {
+      case 'feed': return reactionFor(res.item === 'treat' ? 'care_snack' : 'care_eat')
+      case 'drink': return reactionFor('care_drink')
+      case 'brush': return reactionFor('care_brush')
+      case 'bath': return reactionFor('care_bath')
+      case 'pet': return reactionFor('care_pet')
+      case 'toggleSleep': return reactionFor(res.sleeping ? 'care_sleep' : 'care_wake')
+      case 'medicine': return reactionFor('medicine')
+      case 'elixir': return reactionFor('rejuvenated')
+      case 'claimDaily': return reactionFor('daily_gift')
+      case 'buy': return reactionFor('bought')
+      default: return null
+    }
+  }
+
+  // Что показать, когда тик перевёл Тео из одного состояния в другое. before, after — TeoLife.view().
+  function forChange(before, after) {
+    const out = []
+    if (after.stage.index > before.stage.index) out.push(reactionFor('grow'))
+    if (!before.sick && after.sick) out.push(reactionFor('got_sick'))
+    if (before.sick && !after.sick) out.push(reactionFor('cured'))
+    if (!before.sleeping && after.sleeping) out.push(reactionFor('care_sleep'))
+    if (before.sleeping && !after.sleeping) out.push(reactionFor('care_wake'))
+    return out.sort((a, b) => b.priority - a.priority)
   }
 
   // Все реакции на один ход игрока, по порядку важности. result — ответ Match3.play().
@@ -82,7 +139,8 @@
 
   return Object.freeze({
     EMOTIONS: Object.freeze(EMOTIONS.slice()),
+    EXTRA_EMOTIONS: Object.freeze(EXTRA_EMOTIONS.slice()),
     RULES: Object.freeze(Object.assign({}, RULES)),
-    reactionFor, moodFor, forMove, favoriteTreat
+    reactionFor, moodFor, forMove, favoriteTreat, forCare, forChange
   })
 })

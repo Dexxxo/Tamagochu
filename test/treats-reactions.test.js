@@ -61,7 +61,7 @@ test('реакции: все эмоции из листа голов, у каж�
   const heads = ['joy', 'laugh', 'surprise', 'curiosity', 'sadness', 'guilt', 'fear', 'drowsy', 'sleep', 'bark', 'beg', 'pet']
   assert.deepEqual([...R.EMOTIONS], heads)
   for (const [name, rule] of Object.entries(R.RULES)) {
-    assert.ok(heads.includes(rule.emotion), name)
+    assert.ok(heads.includes(rule.emotion) || R.EXTRA_EMOTIONS.includes(rule.emotion), name)
     assert.ok(Number.isInteger(rule.ms) && rule.ms >= 0, name)
     assert.ok(Number.isInteger(rule.priority), name)
     assert.ok(typeof rule.action === 'string' && rule.action, name)

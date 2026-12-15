@@ -111,3 +111,96 @@ TeoReactions.favoriteTreat(result.summary.collected)  // какую вкусня
 ```
 
 `emotion` — один из 12: `joy, laugh, surprise, curiosity, sadness, guilt, fear, drowsy, sleep, bark, beg, pet` (лист `teo-head-v2.webp`). `ms: 0` — держать, пока состояние не изменится. Более важная реакция (`priority`) прерывает менее важную.
+
+---
+
+# Жизнь Тео (версия 2): `life.js`, `brain.js`, `reactions.js`
+
+Это основной слой игры. `mechanics.js` (`teo.v1`) остаётся только пока `index.html` не переведён на дом из трёх комнат.
+Подключение: `<script src="life.js"></script><script src="brain.js"></script><script src="reactions.js"></script>`,
+глобальные `TeoLife`, `TeoBrain`, `TeoReactions`. Сохранение в `localStorage` под ключом `teo.v2`.
+
+## Правила
+
+- Время всегда параметр: `now` в миллисекундах, часовой пояс `tz` в минутах от UTC (`-new Date().getTimezoneOffset()`).
+- Все функции чистые: на вход состояние, на выход новое. Состояние не меняется на месте.
+- Любое действие сначала пересчитывает время (`tick`). Если дальше от прошлого запуска больше 5 минут, это «перерыв»: всё падает медленнее и не ниже 10.
+- Часы назад не ломают игру: отсчёт идёт от нового «сейчас».
+
+## TeoLife
+
+```js
+let st = TeoLife.load(localStorage, Date.now())          // или newGame(now, 'Тео')
+st = TeoLife.tick(st, now, tz)                           // пересчёт по времени, вызывать раз в 1–5 секунд
+const v = TeoLife.view(st, now)                          // всё для экрана (ниже)
+const r = TeoLife.feed(st, 'milk', now, tz)              // { state, ok, reason?, item, delta }
+TeoLife.save(localStorage, r.state)
+```
+
+| Функция | Что делает | Причины отказа `reason` |
+|---|---|---|
+| `feed(st, itemId, now, tz)` | Кормит (`milk, porridge, puppyfood, kibble, meat, treat`) | `bad-item, none, not-for-age, full, sleeping` |
+| `drink(st, now, tz)` | Поит | `none, full, sleeping` |
+| `brush(st, now, tz)` | Чистит зубы | `none, no-teeth, already-clean, sleeping` |
+| `bath(st, now, tz)` | Купает | `none, already-clean, sleeping` |
+| `pet(st, now, tz)` | Гладит, не чаще раза в 8 с | `cooldown, sleeping` |
+| `toggleSleep(st, now, tz)` | Укладывает (силы < 80) или будит | `not-tired` |
+| `medicine(st, now, tz)` | Лечит | `none, healthy` |
+| `elixir(st, now, tz)` | Минус 30 дней возраста, но не младше 3 дней | `none` |
+| `buy(st, id, qty, now, tz)` | Покупка (мячик и подушка один раз) | `bad-item, bad-qty, poor (need), owned` |
+| `claimDaily(st, now, tz)` | Подарок дня +20 | `claimed` |
+| `rewardMove(st, summary, now)` | Монеты за ход «три в ряд»: `{ state, coins }` | |
+| `rewardLevel(st, movesLeft, now)` | Монеты за уровень: `{ state, coins }` | |
+| `earn(st, n, now)`, `rename(st, name, now)` | Служебные | |
+| `shop(st, now)` | Список товаров: `id, name, kind, price, pack, durable, fitsNow, owned, have, canAfford` | |
+
+Отказ не списывает ни товар, ни монеты. Состояние в ответе всегда уже пересчитано по времени.
+
+### `view(st, now)` — что получает Codex
+
+```js
+{ name, stage: { id, name, index }, nextStage: { id, name } | null,
+  ageDays, daysToNext,
+  needs: [{ id, name, value 0..100, low (< 30), hidden }],   // food, water, fun, energy, clean, teeth
+  wants: ['food', 'water'],                                  // чего не хватает (для облачка)
+  coins, sleeping, sick, items: { milk: 3 }, owned: { ball: true } }
+```
+
+`stage.id`: `newborn, baby, puppy, teen, young, adult, senior`. Столько же комплектов картинок нужно в `ART.md`.
+`hidden: true` у зубов новорождённого: значок не показывать.
+
+## TeoBrain: где Тео и что делает
+
+```js
+const intent = TeoBrain.decide(view, { here: { room: 'main' }, viewRoom: 'kitchen', rand: Math.random })
+// { room, spot, action, emotion, ms, why, bubble, path, travelMs }
+```
+
+- Комнаты слева направо: `kitchen`, `main`, `bath`. `path` — по каким комнатам идти (всегда через центр), `travelMs` — сколько идти (2,5 с на переход).
+- `spot` — точка в комнате, на которую Тео смотрит или к которой идёт. Для кухни: `food-bowl, water-bowl, window`. Для главной: `bed, toy-basket, ball, window, phone, door, center`. Для ванной: `tub, sink, mat`. Координаты точек (`pos`) задаёт `art/manifest.json`.
+- `action` — что рисовать. `ms` — сколько держать (0 = пока ситуация не изменится: сон, болезнь, просьба).
+- `emotion` — мимика из листов голов (`heads-core` и `heads-extra`).
+- `bubble` — значок для облачка над Тео: `food, water, fun, clean, teeth, energy, medicine` или `null`.
+- `why` — причина (для отладки и тестов): `sleeping, sick, need-water, need-food, need-fun, need-clean, need-teeth, tired, follow, idle`.
+- Вызывать, когда у Тео закончилось прошлое действие (`ms` вышло) или поменялась потребность или комната, которую смотрит игрок.
+
+### Все `action`, которые может вернуть мозг
+
+`sleep, lie-sick, ask, yawn, walk, crawl, wobble-walk, sit, lie, sniff, scratch, stretch, wag, look-window, chase-tail, zoomies, roll, play-toy, bring-toy, tumble, squeak`.
+К ним добавляются действия из реакций на уход: `eat, drink, brush, bath, shake, refuse, jump, spin, beg, look-board, tilt`.
+Для каждого в `ART.md` описано, из каких частей оно собирается и какие кадры нужны.
+
+## TeoReactions для ухода
+
+```js
+const res = TeoLife.feed(st, 'milk', now, tz)
+const react = TeoReactions.forCare('feed', res)       // null, если ничего показывать не надо
+const changes = TeoReactions.forChange(viewBefore, viewAfter)   // рост, болезнь, выздоровление, сон
+```
+
+`forCare(kind, res)`: `kind` — `feed, drink, brush, bath, pet, toggleSleep, medicine, elixir, claimDaily, buy`.
+Мимики `eat-a/eat-b`, `drink-a/drink-b`, `brush-a/brush-b` чередуются каждые ~300 мс, пока идёт действие.
+
+## Баланс на сегодня
+
+Таблица падения по возрастам и цены: `docs/concept.md`. Все числа собраны в начале `life.js` (`TUNING`, `ITEMS`, константы наверху) и меняются в одном месте. Тесты проверяют границы 0–100, перерыв, часы назад, повторный запуск, месяц до взрослого, болезнь, эликсир и бюджет монет.
