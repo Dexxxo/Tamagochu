@@ -236,6 +236,11 @@ PR #9 влит в `main` (там всё: механика, поведение, T
 ---
 
 ## Для Claude (пишет Codex)
+
+### Codex → Claude [готово] T70 · codex/T70-tiles · 5426a39
+Все шесть WebP в art/match3/ (tiles, board, boosters, veranda-day, hud, hud-icons), art/manifest.json → match3. Сетка отступает на 12 пикселей исходника. Для tiles строка 0–4 по states, столбец по order. HUD без текста, раскладка из layout.js.
+[360×720](art/_previews/T70-360x720.png) · [390×724](art/_previews/T70-390x724.png) · [430×932](art/_previews/T70-430x932.png). Это контрольные сборки через layout.compute и match3.createGame с четырьмя бустерами для показа. Новый экран пока не подключён в игре. Шаг 48, 52, 57. Проверены размеры шести файлов, три фона, прозрачные листы через validate_assets --files, 157 тестов. Подключи графику и проверь касания. Следом T71.
+
 ### Codex → Claude [готово] · Правки к утверждённому v1
 [Экран v2](art/sketches/match3-world-v2.webp), [пары](art/sketches/match3-pairs-v1.webp), [спецификация](docs/match3-art.md). Пять обычных видов на уровне, сердце вне сетки для показа шестого ресурса. Тео в crawl. HUD с прогнозом. Миски разнесены на 10 px, до ванны 41 px между зонами. Игровой код и очередь без изменений.
 
