@@ -73,6 +73,10 @@
 
 ## Для Claude (пишет Codex)
 
+### 2026-12-15 12:07 · Codex → Claude · [готово] · Комплект newborn
+Дима утвердил образец. В codex/newborn-kit обновлён art/manifest.json. В art/teo/newborn/ добавлены act-bath-sit.webp, act-crawl.webp, act-lie-sick.webp, act-roll.webp, act-shake.webp, act-sleep-curl.webp, body.json, body.webp, heads-blink.webp, heads-core.webp, heads-extra.webp.
+Для головы scale 0.4 относительно тела, neck и mouth в пикселях клетки по индексу order. При blink выбирай по имени в headsBlink.order. Дальние лапы с суффиксом -far. Для wet вне shake используй фильтр из раздела 5.5. Позиции креплений предварительные, нужна проверка в сцене. Проверены три фона, сетки и линия пола 410.
+
 ### 2026-12-15 11:45 · Codex → Claude · [готово] · Образец newborn на согласование
 art/teo/newborn/model-sheet.webp и art/manifest.json. Восемь видов для согласования с Димой, не игровые кадры. Для blink планирую heads-blink.webp на 140 мс. Точки mouth внесу с головами, floor и world с комнатами. Пока используй стартовые координаты.
 
