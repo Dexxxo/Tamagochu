@@ -67,6 +67,10 @@
   ]
   const ASK_EMOTION = { water: 'beg', food: 'beg', fun: 'sadness', clean: 'guilt', teeth: 'guilt' }
 
+  // Режим веранды: весь дом это одна комната main, станции (миски, ванночка, лежанка, игрушки) — точки на её полу.
+  let STRIP = false
+  const setStrip = on => { STRIP = !!on }
+
   const roomIndex = r => Math.max(0, ROOMS.indexOf(r))
 
   // Путь по комнатам, включая начальную и конечную: ['kitchen','main','bath'].
@@ -93,6 +97,7 @@
   }
 
   function intent(here, room, spot, action, emotion, ms, why, bubble) {
+    if (STRIP) { here = 'main'; room = 'main' }
     return { room, spot, action, emotion, ms, why, bubble: bubble || null, path: path(here, room), travelMs: travelMs(here, room) }
   }
 
@@ -148,7 +153,7 @@
     const action = pickWeighted(weights, rand)
     const def = IDLE[action]
     // иногда уходит гулять в другую комнату, если это дело там возможно
-    const others = def.rooms.filter(r => r !== here)
+    const others = STRIP ? [] : def.rooms.filter(r => r !== here)
     const wander = def.rooms.includes(here) && others.length > 0 && rand() < 0.25
     const room = wander ? others[Math.floor(rand() * others.length) % others.length] : def.rooms.includes(here) ? here : def.rooms[0]
     const ms = Math.round(def.ms[0] + rand() * (def.ms[1] - def.ms[0]))
@@ -161,6 +166,7 @@
 
   return Object.freeze({
     ROOMS: Object.freeze(ROOMS.slice()),
+    setStrip, strip: () => STRIP,
     HOP_MS,
     SPOTS: Object.freeze(JSON.parse(JSON.stringify(SPOTS))),
     ACTIONS: Object.freeze(Object.keys(IDLE).concat(['sleep', 'lie-sick', 'ask', 'yawn', 'walk', 'crawl', 'wobble-walk'])

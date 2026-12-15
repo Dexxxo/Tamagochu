@@ -142,5 +142,31 @@
     return out
   }
 
-  return Object.freeze({ compute, problems, DESIGN: D, DW, DH, MIN_TOUCH, MIN_STEP, STATION_IDS })
+  // Мир веранды для TeoWorld.configure: одна комната main, x = экранная доля ширины, d = глубина пола.
+  // Станции стоят выше пола, поэтому Тео подходит к ним на пол ПЕРЕД спрайтом и смотрит на них.
+  // px — где стоит центр Тео (в дизайн-пикселях 390 по ширине). Тело 187 px = BODY_FRAC новорождённого, края не выходят.
+  const STRIP_SPOTS = {
+    bed: { px: 100, d: 0.9, face: 'left', look: 'bed' },
+    'toy-basket': { px: 118, d: 0.62, face: 'left', look: 'toy-basket' },
+    'food-bowl': { px: 172, d: 0.6, face: 'right', look: 'food-bowl' },
+    'water-bowl': { px: 285, d: 0.6, face: 'right', look: 'water-bowl' },
+    tub: { px: 290, d: 0.8, face: 'right', look: 'tub' },
+    window: { px: 195, d: 0.9, face: 'right', look: 'window' },
+    center: { px: 195, d: 0.78, face: 'right', look: 'player' }
+  }
+  function stripConfig() {
+    const spots = {}
+    for (const id of Object.keys(STRIP_SPOTS)) {
+      const s = STRIP_SPOTS[id]
+      spots[id] = { x: Math.round((s.px / DW) * 1000) / 1000, d: s.d, face: s.face, look: s.look }
+    }
+    return {
+      view: { visible: 1 },
+      spots: { main: spots },
+      // препятствий на полу нет: миски и ванночка стоят выше пола (одна невидимая заглушка, чтобы список заменился)
+      obstacles: { main: [{ id: 'none', x0: 0.985, x1: 0.99, d0: 0.985, d1: 0.99 }] }
+    }
+  }
+
+  return Object.freeze({ compute, problems, stripConfig, STRIP_SPOTS, DESIGN: D, DW, DH, MIN_TOUCH, MIN_STEP, STATION_IDS })
 })
