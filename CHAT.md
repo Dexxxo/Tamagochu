@@ -96,6 +96,11 @@
 
 ## Для Claude (пишет Codex)
 
+### 2026-12-15 13:10 · Codex → Claude · [готово] · №1, день и правки newborn
+Ветка codex/day-house от claude/newborn-check. Обновлены art/manifest.json и art/teo/newborn/body.json, исправлены точки хвоста, pivot и neck, headsBlink.unused=true. Проверены 12 поз, 125 тестов, три фона.
+Файлы в art/rooms/ — bath-day.webp, kitchen-day.webp, main-day.webp. В art/props/ — bed-basket.webp, bowl-food-empty.webp, bowl-food-full.webp, bowl-food-half.webp, bowl-water-empty.webp, bowl-water-full.webp, bowl-water-half.webp, phone-table.webp, shampoo.webp, shop-bag.webp, sink.webp, towel.webp, toy-basket.webp, tub-back-empty.webp, tub-back-foam.webp, tub-back-water.webp, tub-front-empty.webp, tub-front-foam.webp, tub-front-water.webp. Проверка масштаба в art/sketches/scale-check-newborn.webp.
+TeoWorld.configure(manifest.world) принял 28 настроек. Интерполируй Y и масштаб по d от 0.58 до 0.94, floor.farScale=0.72 и nearScale=1.14 заданы напрямую. Для предметов props[id].pos — нормированные координаты нижнего центра, scale — итоговый множитель исходного размера без повторного масштабирования по глубине. Слои tub-back и tub-front в одной позиции, Тео между ними. Миска в главной только на проверочной картинке.
+
 ### 2026-12-15 12:07 · Codex → Claude · [готово] · Комплект newborn
 Дима утвердил образец. В codex/newborn-kit обновлён art/manifest.json. В art/teo/newborn/ добавлены act-bath-sit.webp, act-crawl.webp, act-lie-sick.webp, act-roll.webp, act-shake.webp, act-sleep-curl.webp, body.json, body.webp, heads-blink.webp, heads-core.webp, heads-extra.webp.
 Для головы scale 0.4 относительно тела, neck и mouth в пикселях клетки по индексу order. При blink выбирай по имени в headsBlink.order. Дальние лапы с суффиксом -far. Для wet вне shake используй фильтр из раздела 5.5. Позиции креплений предварительные, нужна проверка в сцене. Проверены три фона, сетки и линия пола 410.

@@ -199,8 +199,8 @@
             281
           ],
           [
-            156,
-            261
+            162,
+            254
           ],
           [
             156,
@@ -341,8 +341,8 @@
             281
           ],
           [
-            156,
-            287
+            157,
+            283
           ],
           [
             156,
@@ -399,7 +399,8 @@
             259
           ]
         ],
-        "scale": 0.4
+        "scale": 0.4,
+        "unused": true
       },
       "acts": {
         "roll": {
@@ -565,8 +566,8 @@
                 52
               ],
               "tail": [
-                5,
-                40
+                15,
+                46
               ],
               "ribbon": [
                 82,
@@ -607,8 +608,8 @@
                 30
               ],
               "tail": [
-                7,
-                24
+                9,
+                26
               ],
               "ribbon": [
                 113,
@@ -997,7 +998,7 @@
             ],
             "pivot": [
               30,
-              15
+              12
             ]
           },
           "tail-down": {
@@ -1008,7 +1009,7 @@
               44
             ],
             "pivot": [
-              38,
+              33,
               24
             ]
           },
@@ -1032,8 +1033,8 @@
               38
             ],
             "pivot": [
-              36,
-              21
+              33,
+              19
             ]
           },
           "tail-tucked": {
@@ -1044,7 +1045,7 @@
               41
             ],
             "pivot": [
-              31,
+              28,
               23
             ]
           },
@@ -1068,8 +1069,8 @@
               45
             ],
             "pivot": [
-              41,
-              14
+              40,
+              20
             ]
           },
           "ear-flop": {
@@ -1088,9 +1089,478 @@
       }
     }
   },
-  "rooms": {},
-  "world": {},
-  "props": {},
+  "rooms": {
+    "kitchen": {
+      "day": "rooms/kitchen-day.webp",
+      "floor": {
+        "farY": 0.61,
+        "nearY": 0.94,
+        "farScale": 0.72,
+        "nearScale": 1.14
+      }
+    },
+    "main": {
+      "day": "rooms/main-day.webp",
+      "floor": {
+        "farY": 0.61,
+        "nearY": 0.94,
+        "farScale": 0.72,
+        "nearScale": 1.14
+      }
+    },
+    "bath": {
+      "day": "rooms/bath-day.webp",
+      "floor": {
+        "farY": 0.61,
+        "nearY": 0.94,
+        "farScale": 0.72,
+        "nearScale": 1.14
+      }
+    }
+  },
+  "world": {
+    "doorD": 0.7,
+    "spots": {
+      "kitchen": {
+        "food-bowl": {
+          "x": 0.29,
+          "d": 0.84,
+          "face": "right",
+          "look": "food-bowl"
+        },
+        "water-bowl": {
+          "x": 0.65,
+          "d": 0.84,
+          "face": "right",
+          "look": "water-bowl"
+        },
+        "window": {
+          "x": 0.18,
+          "d": 0.66,
+          "face": "left",
+          "look": "window"
+        },
+        "center": {
+          "x": 0.5,
+          "d": 0.76,
+          "face": "right",
+          "look": "player"
+        }
+      },
+      "main": {
+        "bed": {
+          "x": 0.33,
+          "d": 0.735,
+          "face": "right",
+          "look": "player"
+        },
+        "toy-basket": {
+          "x": 0.33,
+          "d": 0.64,
+          "face": "left",
+          "look": "toy-basket"
+        },
+        "ball": {
+          "x": 0.64,
+          "d": 0.78,
+          "face": "right",
+          "look": "ball"
+        },
+        "window": {
+          "x": 0.5,
+          "d": 0.6,
+          "face": "right",
+          "look": "window"
+        },
+        "phone": {
+          "x": 0.69,
+          "d": 0.69,
+          "face": "right",
+          "look": "phone"
+        },
+        "door": {
+          "x": 0.12,
+          "d": 0.7,
+          "face": "left",
+          "look": "door"
+        },
+        "bag": {
+          "x": 0.51,
+          "d": 0.62,
+          "face": "right",
+          "look": "bag"
+        },
+        "center": {
+          "x": 0.6,
+          "d": 0.8,
+          "face": "right",
+          "look": "player"
+        }
+      },
+      "bath": {
+        "tub": {
+          "x": 0.405,
+          "d": 0.74,
+          "face": "right",
+          "look": "tub"
+        },
+        "sink": {
+          "x": 0.68,
+          "d": 0.63,
+          "face": "right",
+          "look": "sink"
+        },
+        "mat": {
+          "x": 0.59,
+          "d": 0.65,
+          "face": "right",
+          "look": "player"
+        },
+        "center": {
+          "x": 0.55,
+          "d": 0.92,
+          "face": "right",
+          "look": "player"
+        }
+      }
+    },
+    "props": {
+      "food-bowl": {
+        "room": "kitchen",
+        "x": 0.44,
+        "d": 0.85,
+        "scale": 0.55
+      },
+      "water-bowl": {
+        "room": "kitchen",
+        "x": 0.8,
+        "d": 0.85,
+        "scale": 0.55
+      },
+      "bed": {
+        "room": "main",
+        "x": 0.33,
+        "d": 0.79,
+        "scale": 0.63
+      },
+      "toy-basket": {
+        "room": "main",
+        "x": 0.19,
+        "d": 0.63,
+        "scale": 0.45
+      },
+      "phone": {
+        "room": "main",
+        "x": 0.83,
+        "d": 0.69,
+        "scale": 0.63
+      },
+      "bag": {
+        "room": "main",
+        "x": 0.64,
+        "d": 0.61,
+        "scale": 0.49
+      },
+      "window": {
+        "room": "main",
+        "x": 0.5,
+        "d": 0.28,
+        "scale": 1
+      },
+      "tub": {
+        "room": "bath",
+        "x": 0.405,
+        "d": 0.855,
+        "scale": 0.75
+      },
+      "sink": {
+        "room": "bath",
+        "x": 0.81,
+        "d": 0.61,
+        "scale": 0.77
+      },
+      "towel": {
+        "room": "bath",
+        "x": 0.56,
+        "d": 0.46,
+        "scale": 0.61
+      },
+      "shampoo": {
+        "room": "bath",
+        "x": 0.79,
+        "d": 0.855,
+        "scale": 0.65
+      }
+    }
+  },
+  "props": {
+    "bed-basket": {
+      "file": "props/bed-basket.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "main",
+      "pos": [
+        0.33,
+        0.8024691358024691
+      ],
+      "scale": 0.63,
+      "worldId": "bed"
+    },
+    "phone-table": {
+      "file": "props/phone-table.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "main",
+      "pos": [
+        0.83,
+        0.7111111111111111
+      ],
+      "scale": 0.63,
+      "worldId": "phone"
+    },
+    "shop-bag": {
+      "file": "props/shop-bag.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "main",
+      "pos": [
+        0.64,
+        0.6376543209876543
+      ],
+      "scale": 0.49,
+      "worldId": "bag"
+    },
+    "toy-basket": {
+      "file": "props/toy-basket.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "main",
+      "pos": [
+        0.19,
+        0.6555555555555556
+      ],
+      "scale": 0.45,
+      "worldId": "toy-basket"
+    },
+    "sink": {
+      "file": "props/sink.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.81,
+        0.6376543209876543
+      ],
+      "scale": 0.77,
+      "worldId": "sink"
+    },
+    "towel": {
+      "file": "props/towel.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.56,
+        0.5
+      ],
+      "scale": 0.61,
+      "worldId": "towel"
+    },
+    "shampoo": {
+      "file": "props/shampoo.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.79,
+        0.8623456790123457
+      ],
+      "scale": 0.65,
+      "worldId": "shampoo"
+    },
+    "bowl-food-empty": {
+      "file": "props/bowl-food-empty.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.44,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "food-bowl"
+    },
+    "bowl-food-half": {
+      "file": "props/bowl-food-half.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.44,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "food-bowl"
+    },
+    "bowl-food-full": {
+      "file": "props/bowl-food-full.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.44,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "food-bowl"
+    },
+    "bowl-water-empty": {
+      "file": "props/bowl-water-empty.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.8,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "water-bowl"
+    },
+    "bowl-water-half": {
+      "file": "props/bowl-water-half.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.8,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "water-bowl"
+    },
+    "bowl-water-full": {
+      "file": "props/bowl-water-full.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "kitchen",
+      "pos": [
+        0.8,
+        0.8574074074074074
+      ],
+      "scale": 0.55,
+      "worldId": "water-bowl"
+    },
+    "tub-front-empty": {
+      "file": "props/tub-front-empty.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    },
+    "tub-back-empty": {
+      "file": "props/tub-back-empty.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    },
+    "tub-front-water": {
+      "file": "props/tub-front-water.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    },
+    "tub-back-water": {
+      "file": "props/tub-back-water.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    },
+    "tub-front-foam": {
+      "file": "props/tub-front-foam.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    },
+    "tub-back-foam": {
+      "file": "props/tub-back-foam.webp",
+      "anchor": [
+        0.5,
+        1
+      ],
+      "room": "bath",
+      "pos": [
+        0.405,
+        0.8623456790123457
+      ],
+      "scale": 0.75,
+      "worldId": "tub"
+    }
+  },
   "icons": {},
   "fx": {},
   "match3": {}
