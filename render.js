@@ -184,7 +184,8 @@
     const maxPan = Math.max(0, wR - W)
     for (let ri = 0; ri < ROOMS.length; ri++) {
       let target = maxPan / 2
-      if (s.frame.room === ROOMS[ri]) target = Math.min(maxPan, Math.max(0, s.frame.x * wR - W / 2))
+      // камера лишь слегка тянется за Тео, чтобы все предметы оставались в кадре
+      if (s.frame.room === ROOMS[ri]) target = Math.min(maxPan, Math.max(0, maxPan / 2 + (s.frame.x - 0.5) * wR * 0.12))
       pan[ri] = pan[ri] == null ? target : pan[ri] + (target - pan[ri]) * 0.08
     }
     const leftOf = ri => ri * wR + pan[ri]

@@ -159,7 +159,7 @@
 
   // Случайная точка пола в комнате (для прогулок). rand даёт 0..1.
   function roamPoint(room, rand) {
-    return { room, x: 0.14 + rand() * 0.72, d: 0.62 + rand() * 0.3 }
+    return { room, x: 0.14 + rand() * 0.72, d: 0.72 + rand() * 0.2 }
   }
 
 
