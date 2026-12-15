@@ -20,7 +20,7 @@
   const LENGTH = { newborn: 180, baby: 240, puppy: 300, teen: 360, young: 400, adult: 420, senior: 420 }
   // Тео крупнее, чем «в натуральную величину», пока он маленький: чем младше, тем больше добавка.
   // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
-  const FRAME = { newborn: 0.72, baby: 0.78, puppy: 0.82, teen: 0.88, young: 0.9, adult: 0.92, senior: 0.92 } // доля ширины экрана
+  const FRAME = { newborn: 0.5, baby: 0.58, puppy: 0.66, teen: 0.74, young: 0.8, adult: 0.84, senior: 0.84 } // доля ширины экрана
   const BOOST = { newborn: 1.6, baby: 1.4, puppy: 1.2, teen: 1.08, young: 1.03, adult: 1.0, senior: 1.0 }
   const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊' } // ЗАГЛУШКА
 
@@ -158,18 +158,23 @@
   // ---------- сцена ----------
   // Камера «на весь экран по высоте»: комната растянута так, чтобы пол и Тео были крупно, а по бокам камера плавно
   // следует за Тео внутри комнаты. Верх комнаты слегка обрезан (потолок), низ уходит под кнопки.
-  const TOP_CROP = 0.08
+  // Камера «чуть ближе, чем вся комната»: ширина экрана показывает ~85% комнаты, камера следует за Тео.
+  // Пустые поля сверху и снизу (высокие телефоны) зарисованы продолжением картинки. ЗАГЛУШКА: нужны более высокие фоны от Codex.
+  const ZOOM = 1.18
   const pan = {}
   function layout(W, H) {
-    const k = Math.max(H / (ROOM_H * (1 - TOP_CROP)), W / ROOM_W)
+    const k = Math.max(W / ROOM_W * ZOOM, H / ROOM_H)
     const roomH = ROOM_H * k
-    return { k, roomH, wR: ROOM_W * k, oy: -TOP_CROP * roomH }
+    const u = W / 390
+    const bottomGap = Math.max(0, H - roomH - 60 * u) // пол заканчивается выше кнопок
+    return { k, roomH, wR: ROOM_W * k, oy: roomH >= H ? H - roomH : H - roomH - 60 * u, bottomGap }
   }
 
   function draw(ctx, W, H, s) {
     const assets = s.assets
     const man = assets.manifest
     const { k, roomH, wR, oy } = layout(W, H)
+    const u = W / 390
     const hits = []
     ctx.clearRect(0, 0, W, H)
     ctx.imageSmoothingEnabled = true
@@ -197,8 +202,24 @@
       const bg = assets.img['room:' + room]
       if (!bg) continue
       ctx.drawImage(bg, X, oy, wR + 1, roomH)
+      // продолжение картинки сверху (стена) и снизу (пол): зеркало, к краю темнее
+      const edge = (dstY, dstH, top) => {
+        if (dstH <= 0) return
+        const sh = Math.min(ROOM_H * 0.4, dstH / k)
+        ctx.save()
+        ctx.beginPath(); ctx.rect(X, dstY, wR + 1, dstH); ctx.clip()
+        if (top) { ctx.translate(0, oy); ctx.scale(1, -1); ctx.drawImage(bg, 0, 0, ROOM_W, sh, X, 0, wR + 1, sh * k) }
+        else { ctx.translate(0, oy + roomH); ctx.scale(1, -1); ctx.drawImage(bg, 0, ROOM_H - sh, ROOM_W, sh, X, 0, wR + 1, sh * k) }
+        ctx.restore()
+        const g = ctx.createLinearGradient(0, top ? oy : oy + roomH, 0, top ? dstY : dstY + dstH)
+        g.addColorStop(0, 'rgba(60,30,10,0)'); g.addColorStop(1, 'rgba(60,30,10,0.5)')
+        ctx.fillStyle = g; ctx.fillRect(X, dstY, wR + 1, dstH)
+      }
+      if (oy > 0) edge(0, oy, true)
+      if (oy + roomH < H) edge(oy + roomH, H - oy - roomH, false)
       const floor = man.rooms[room].floor
       const layers = []
+      let bedGeo = null
 
       // предметы комнаты
       for (const [id, p] of Object.entries(man.props)) {
@@ -221,6 +242,7 @@
           drawFn = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
         }
         layers.push({ y: sortY, draw: drawFn, bed: wid === 'bed' })
+        if (wid === 'bed') bedGeo = { img, x, y, w, h }
         if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
       }
       const win = man.world.props.window
@@ -230,8 +252,11 @@
       if (s.frame.room === room) {
         const fl = floorAt(floor, s.frame.d)
         const px = X + s.frame.x * wR
-        const py = oy + fl.y * roomH
-        const bedNear = room === 'main' && s.frame.x > 0.2 && s.frame.x < 0.46 && s.frame.d > 0.7 && s.frame.d < 0.78
+        const py0 = oy + fl.y * roomH
+        const bs = man.world.spots.main && man.world.spots.main.bed
+        const inBed = room === 'main' && bs && Math.abs(s.frame.x - bs.x) < 0.14 && Math.abs(s.frame.d - bs.d) < 0.08
+        const lift = inBed && bedGeo ? bedGeo.h * 0.14 : 0
+        const py = py0 - lift
         layers.push({
           y: fl.y,
           teo: true,
@@ -246,7 +271,12 @@
             }
           }
         })
-        if (bedNear) for (const l of layers) if (l.bed) l.y = -1
+        if (inBed && bedGeo) {
+          for (const l of layers) if (l.bed) l.y = -1
+          // передний борт корзины поверх Тео: нижняя часть картинки лежанки
+          const g = bedGeo
+          layers.push({ y: 5, draw: () => { ctx.save(); ctx.beginPath(); ctx.rect(g.x - g.w / 2 - 2, g.y - g.h * 0.3, g.w + 4, g.h * 0.3 + 4); ctx.clip(); ctx.drawImage(g.img, g.x - g.w / 2, g.y - g.h, g.w, g.h); ctx.restore() } })
+        }
       }
       layers.sort((a, b) => a.y - b.y)
       for (const l of layers) l.draw()
