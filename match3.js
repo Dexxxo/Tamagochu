@@ -22,6 +22,12 @@
   'use strict'
 
   const TREATS = ['meat', 'bone', 'apple', 'cheese', 'milk'] // мясо, косточка, яблоко, сыр, молоко
+  // Все виды фишек в порядке столбцов tiles.webp (мясо, косточка, сыр, яблоко, вода, пузыри, мяч, сердце, звезда) плюс молоко из старых уровней.
+  const TILE_IDS = ['meat', 'bone', 'cheese', 'apple', 'water', 'bubble', 'toy', 'heart', 'star', 'milk']
+  // Какой ресурс даёт фишка. Четыре вида еды это один ресурс food. Станции мира получают ресурсы, а не виды.
+  const RESOURCE_OF = { meat: 'food', bone: 'food', cheese: 'food', apple: 'food', milk: 'food', water: 'water', bubble: 'bubble', toy: 'toy', heart: 'heart', star: 'star' }
+  const RESOURCES = ['food', 'water', 'bubble', 'toy', 'heart', 'star']
+  const MIN_TILES = 4, MAX_TILES = 6
   const SCORE_PER_TILE = 10
 
   // ---------- случайность по seed ----------
@@ -49,26 +55,41 @@
     const g = {
       rows: o.rows || 7,
       cols: o.cols || 7,
-      types: Math.min(o.types || 5, TREATS.length),
+      types: 0,
+      tiles: [],
       moves: o.moves || 20,
       movesLeft: o.moves || 20,
-      goals: (o.goals || [{ type: 'meat', need: 10 }]).map(x => ({ type: x.type, need: x.need, have: 0 })),
+      goals: (o.goals || [{ type: 'meat', need: 10 }]).map(x => (x.resource ? { resource: x.resource, need: x.need, have: 0 } : { type: x.type, need: x.need, have: 0 })),
       score: 0,
       collected: {},
+      resources: {}, // сколько фишек каждого ресурса убрано за уровень (food, water, bubble, toy, heart, star)
       rs: (o.seed == null ? 1 : o.seed) | 0,
       nextId: 1,
       status: 'playing', // playing | won | lost
       grid: []
     }
-    if (g.types < 4) throw new RangeError('Нужно минимум 4 вида вкусняшек')
-    for (let i = 0; i < g.types; i++) g.collected[TREATS[i]] = 0
+    // набор фишек уровня: явный список o.tiles (4–6 видов) или первые o.types из старого списка
+    g.tiles = o.tiles ? o.tiles.slice() : TREATS.slice(0, Math.min(o.types || 5, TREATS.length))
+    for (const id of g.tiles) if (TILE_IDS.indexOf(id) < 0) throw new RangeError('Неизвестная фишка: ' + id)
+    if (new Set(g.tiles).size !== g.tiles.length) throw new RangeError('Фишки в наборе повторяются')
+    if (g.tiles.length < MIN_TILES || g.tiles.length > MAX_TILES) throw new RangeError('В наборе уровня от ' + MIN_TILES + ' до ' + MAX_TILES + ' видов фишек')
+    g.types = g.tiles.length
+    for (const goal of g.goals) {
+      if (goal.resource && RESOURCES.indexOf(goal.resource) < 0) throw new RangeError('Неизвестный ресурс: ' + goal.resource)
+      if (!g.tiles.some(id => goalHit(goal, id))) throw new RangeError('Цель недостижима: в наборе нет подходящей фишки')
+    }
+    for (const id of g.tiles) g.collected[id] = 0
+    for (const r of RESOURCES) g.resources[r] = 0
     fillBoard(g)
     return g
   }
 
   function randomType(g) {
-    return TREATS[randInt(g, g.types)]
+    return g.tiles[randInt(g, g.tiles.length)]
   }
+
+  // цель по виду (type) или по ресурсу (resource)
+  const goalHit = (goal, t) => t != null && (goal.resource ? RESOURCE_OF[t] === goal.resource : goal.type === t)
 
   // Поле без готовых совпадений и хотя бы с одним ходом.
   function fillBoard(g) {
@@ -276,7 +297,7 @@
 
   function mostCommonType(g) {
     const n = {}
-    let best = TREATS[0]
+    let best = g.tiles[0]
     let bn = -1
     for (let r = 0; r < g.rows; r++) {
       for (let c = 0; c < g.cols; c++) {
@@ -290,12 +311,12 @@
   }
 
   function frisbeeTarget(g, cleared) {
-    const need = new Set(g.goals.filter(x => x.have < x.need).map(x => x.type))
+    const open = g.goals.filter(x => x.have < x.need)
     let pool = []
     for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
       const k = key(g, r, c)
       const x = g.grid[r][c]
-      if (x && !cleared.has(k) && need.has(x.t)) pool.push(k)
+      if (x && !cleared.has(k) && open.some(gl => goalHit(gl, x.t))) pool.push(k)
     }
     if (!pool.length) {
       for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
@@ -356,7 +377,12 @@
       if (x.t != null) {
         g.collected[x.t] = (g.collected[x.t] || 0) + 1
         summary.collected[x.t] = (summary.collected[x.t] || 0) + 1
-        for (const goal of g.goals) if (goal.type === x.t) goal.have = Math.min(goal.need, goal.have + 1)
+        const res = RESOURCE_OF[x.t]
+        if (res) {
+          g.resources[res] = (g.resources[res] || 0) + 1
+          summary.resources[res] = (summary.resources[res] || 0) + 1
+        }
+        for (const goal of g.goals) if (goalHit(goal, x.t)) goal.have = Math.min(goal.need, goal.have + 1)
       }
       tiles++
       g.grid[r][c] = null
@@ -439,7 +465,7 @@
     const b0 = g.grid[r2][c2]
     g.movesLeft--
     const events = [{ type: 'swap', a: [r1, c1], b: [r2, c2], ids: [a0.id, b0.id] }]
-    const summary = { collected: {}, combo: 0, specialsMade: [], specialsUsed: [], cleared: 0 }
+    const summary = { collected: {}, resources: {}, combo: 0, specialsMade: [], specialsUsed: [], cleared: 0 }
     swapCells(g, r1, c1, r2, c2)
     const swapKeys = [key(g, r1, c1), key(g, r2, c2)]
     if (a0.sp || b0.sp) {
@@ -513,6 +539,9 @@
 
   return Object.freeze({
     TREATS: Object.freeze(TREATS.slice()),
+    TILE_IDS: Object.freeze(TILE_IDS.slice()),
+    RESOURCES: Object.freeze(RESOURCES.slice()),
+    RESOURCE_OF: Object.freeze(Object.assign({}, RESOURCE_OF)),
     createGame, play, validMoves, hint, isMoveValid, findGroups, shuffle, clone
   })
 })
