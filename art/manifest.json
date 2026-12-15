@@ -514,6 +514,86 @@
      "floor": 820,
      "pixelRatio": 2,
      "cx": 600
+    },
+    "sit": {
+     "file": "teo/newborn/act-sit.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "wag": {
+     "file": "teo/newborn/act-wag.webp",
+     "grid": [
+      2,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 4,
+     "fps": 10,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "eat": {
+     "file": "teo/newborn/act-eat.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "drink": {
+     "file": "teo/newborn/act-drink.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
+    },
+    "beg": {
+     "file": "teo/newborn/act-beg.webp",
+     "grid": [
+      3,
+      2
+     ],
+     "cell": [
+      1200,
+      880
+     ],
+     "frames": 6,
+     "fps": 8,
+     "floor": 820,
+     "pixelRatio": 2,
+     "cx": 600
     }
    },
    "body": {
