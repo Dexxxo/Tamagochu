@@ -1,0 +1,178 @@
+{
+ "T01": {
+  "age": "newborn",
+  "files": [
+   {
+    "path": "art/teo/newborn/body.webp",
+    "mode": "RGBA"
+   },
+   {
+    "path": "art/teo/newborn/act-*.webp",
+    "mode": "RGBA"
+   },
+   {
+    "path": "art/teo/newborn/heads-core.webp",
+    "mode": "RGBA"
+   }
+  ]
+ },
+ "T02": {
+  "files": [
+   {
+    "path": "art/rooms/kitchen-cozy-day.webp",
+    "size": [
+     1080,
+     2160
+    ],
+    "mode": "RGB"
+   },
+   {
+    "path": "art/rooms/main-cozy-day.webp",
+    "size": [
+     1080,
+     2160
+    ],
+    "mode": "RGB"
+   },
+   {
+    "path": "art/rooms/bath-cozy-day.webp",
+    "size": [
+     1080,
+     2160
+    ],
+    "mode": "RGB"
+   },
+   {
+    "path": "art/rooms/*-cozy-night.webp",
+    "size": [
+     1080,
+     2160
+    ],
+    "mode": "RGB"
+   }
+  ]
+ },
+ "T03": {
+  "files": [
+   {
+    "path": "art/props/*.webp",
+    "mode": "RGBA",
+    "clear_border": true
+   }
+  ]
+ },
+ "T04": {
+  "age": "newborn",
+  "files": [
+   {
+    "path": "art/teo/newborn/heads-front.webp",
+    "size": [
+     1440,
+     1080
+    ],
+    "mode": "RGBA",
+    "grid": [
+     4,
+     3
+    ],
+    "cell": [
+     360,
+     360
+    ],
+    "scale2x": true
+   },
+   {
+    "path": "art/teo/newborn/act-front-*.webp",
+    "mode": "RGBA"
+   },
+   {
+    "path": "art/teo/newborn/act-back-sulk.webp",
+    "mode": "RGBA"
+   }
+  ]
+ },
+ "T05": {
+  "files": [
+   {
+    "path": "art/interact/teeth/*.webp",
+    "mode": "RGBA",
+    "opaque_ok": true
+   }
+  ]
+ },
+ "T06": {
+  "files": [
+   {
+    "path": "art/interact/bath/*.webp",
+    "mode": "RGBA",
+    "opaque_ok": true
+   }
+  ]
+ },
+ "T07": {
+  "files": [
+   {
+    "path": "art/interact/feed/*.webp",
+    "mode": "RGBA"
+   }
+  ]
+ },
+ "T08": {
+  "files": [
+   {
+    "path": "art/light/*.webp",
+    "mode": "RGB",
+    "opaque_ok": true
+   }
+  ]
+ },
+ "T09": {
+  "files": [
+   {
+    "path": "art/ui/*.webp",
+    "mode": "RGBA",
+    "opaque_ok": true
+   }
+  ]
+ },
+ "T10": {
+  "files": [
+   {
+    "path": "art/items/*.webp",
+    "size": [
+     256,
+     256
+    ],
+    "mode": "RGBA",
+    "clear_border": true,
+    "scale2x": true
+   }
+  ]
+ },
+ "T11": {
+  "age": "baby",
+  "files": [
+   {
+    "path": "art/teo/baby/*.webp",
+    "mode": "RGBA"
+   }
+  ]
+ },
+ "T20": {
+  "files": [
+   {
+    "path": "art/fx/*.webp",
+    "mode": "RGBA"
+   }
+  ]
+ },
+ "T30": {
+  "files": [
+   {
+    "path": "art/m3/*.webp",
+    "mode": "RGBA",
+    "opaque_ok": true
+   }
+  ]
+ }
+}
