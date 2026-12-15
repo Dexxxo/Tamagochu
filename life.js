@@ -23,25 +23,19 @@
   const LOW = 30 // ниже — Тео просит внимания
 
   // from — с какого дня жизни начинается возраст
-  const STAGES = [
-    { id: 'newborn', name: 'Новорождённый', from: 0 },
-    { id: 'baby', name: 'Малыш', from: 3 },
-    { id: 'puppy', name: 'Щенок', from: 8 },
-    { id: 'teen', name: 'Подросток', from: 15 },
-    { id: 'young', name: 'Молодой', from: 23 },
-    { id: 'adult', name: 'Взрослый', from: 30 },
-    { id: 'senior', name: 'Старичок', from: 365 }
+  // Тео всегда новорождённый. Вместо взросления у него счётчик жизни: LIFE_MS при хорошем уходе, быстрее при плохом.
+  const STAGES = [{ id: 'newborn', name: 'Новорождённый', from: 0 }]
+  const LIFE_MS = 30 * DAY // сколько жизни при хорошем уходе
+  const BURN_MAX = 3 // как быстро тает счётчик при совсем плохом уходе
+  const CARE_OK = 60 // средняя сытость, вода, радость и чистота не ниже этого: счётчик идёт в обычном темпе
+  // Настроение по остатку жизни: сначала весёлый, потом спокойный, уставший, слабый
+  const PHASES = [
+    { id: 'joy', from: 0.7 }, { id: 'calm', from: 0.4 }, { id: 'tired', from: 0.15 }, { id: 'weak', from: 0.0001 }, { id: 'faded', from: 0 }
   ]
 
   // Падение в пунктах за час (когда игрок в игре) и рост сил во сне.
   const TUNING = {
-    newborn: { decay: { food: 14, water: 10, fun: 6, energy: 10, clean: 4, teeth: 0 }, sleepGain: 22 },
-    baby: { decay: { food: 11, water: 8, fun: 7, energy: 8, clean: 3.5, teeth: 1 }, sleepGain: 20 },
-    puppy: { decay: { food: 10, water: 8, fun: 9, energy: 7, clean: 3.5, teeth: 2 }, sleepGain: 18 },
-    teen: { decay: { food: 9, water: 7, fun: 8, energy: 6, clean: 3, teeth: 2 }, sleepGain: 16 },
-    young: { decay: { food: 8, water: 7, fun: 7, energy: 5.5, clean: 2.5, teeth: 1.5 }, sleepGain: 15 },
-    adult: { decay: { food: 7, water: 6, fun: 6, energy: 5, clean: 2, teeth: 1.5 }, sleepGain: 14 },
-    senior: { decay: { food: 6, water: 5, fun: 4, energy: 6, clean: 2, teeth: 1.5 }, sleepGain: 12 }
+    newborn: { decay: { food: 14, water: 10, fun: 6, energy: 10, clean: 4, teeth: 0 }, sleepGain: 22 }
   }
 
   const STEP = 15 * MIN // шаг пересчёта
@@ -59,7 +53,6 @@
   const NAP_BELOW = 80 // лечь спать самому можно, пока силы ниже
   const PET_COOLDOWN = 8000
   const REJUV_DAYS = 30
-  const REJUV_MIN_AGE = 3 * DAY // не младше малыша
   const DAILY_COINS = 20
   const TILES_PER_COIN = 4
   const LEVEL_COINS = 25
@@ -71,14 +64,10 @@
   const ALL_STAGES = STAGES.map(s => s.id)
   // kind: food | snack | water | care | medicine | elixir | toy | bed
   const ITEMS = {
-    milk: { kind: 'food', name: 'Молоко', price: 4, pack: 1, stages: ['newborn', 'baby'], fx: { food: 30, water: 10 } },
-    porridge: { kind: 'food', name: 'Каша', price: 6, pack: 1, stages: ['baby', 'puppy'], fx: { food: 35 } },
-    puppyfood: { kind: 'food', name: 'Корм для щенков', price: 8, pack: 1, stages: ['puppy', 'teen'], fx: { food: 40 } },
-    kibble: { kind: 'food', name: 'Сухой корм', price: 8, pack: 1, stages: ['teen', 'young', 'adult', 'senior'], fx: { food: 40 } },
-    meat: { kind: 'food', name: 'Мясо', price: 20, pack: 1, stages: ['puppy', 'teen', 'young', 'adult', 'senior'], fx: { food: 25, fun: 15 } },
-    treat: { kind: 'snack', name: 'Вкусняшка', price: 12, pack: 1, stages: ['puppy', 'teen', 'young', 'adult', 'senior'], fx: { fun: 20, food: 10, teeth: 5 } },
+    milk: { kind: 'food', name: 'Молоко', price: 4, pack: 1, stages: ['newborn'], fx: { food: 30, water: 10 } },
+    porridge: { kind: 'food', name: 'Каша', price: 6, pack: 1, stages: ['newborn'], fx: { food: 35 } },
+    treat: { kind: 'snack', name: 'Вкусняшка', price: 12, pack: 1, stages: ['newborn'], fx: { fun: 20, food: 10, teeth: 5 } },
     water: { kind: 'water', name: 'Вода', price: 3, pack: 3, stages: ALL_STAGES, fx: { water: 40 } },
-    paste: { kind: 'care', name: 'Зубная паста', price: 10, pack: 4, stages: ALL_STAGES, fx: { teeth: 60, fun: -3 } },
     shampoo: { kind: 'care', name: 'Шампунь', price: 12, pack: 3, stages: ALL_STAGES, fx: { clean: 70, fun: -5 } },
     medicine: { kind: 'medicine', name: 'Лекарство', price: 40, pack: 1, stages: ALL_STAGES, fx: {} },
     elixir: { kind: 'elixir', name: 'Эликсир молодости', price: 3000, pack: 1, stages: ALL_STAGES, fx: {} },
@@ -94,13 +83,23 @@
     if (!isNum(now)) throw new TypeError('now должен быть числом (мс)')
   }
 
-  function stageIndexOf(ageMs) {
-    const days = (isNum(ageMs) ? Math.max(0, ageMs) : 0) / DAY
-    let idx = 0
-    STAGES.forEach((s, i) => { if (days >= s.from) idx = i })
-    return idx
-  }
+  function stageIndexOf() { return 0 } // возраст один
   const stageOf = ageMs => STAGES[stageIndexOf(ageMs)]
+
+  // Во сколько раз быстрее обычного тает жизнь при таком уходе (1 = обычно, до BURN_MAX при совсем плохом)
+  function burnRate(needs, sick) {
+    const avg = (needs.food + needs.water + needs.fun + needs.clean) / 4
+    let b = 1 + (BURN_MAX - 1) * clamp01((CARE_OK - avg) / CARE_OK)
+    if (sick) b *= 1.5
+    return Math.min(BURN_MAX, b)
+  }
+  const clamp01 = v => Math.min(1, Math.max(0, v))
+
+  function phaseOf(fraction, faded) {
+    if (faded || fraction <= 0) return 'faded'
+    for (const p of PHASES) if (fraction >= p.from) return p.id
+    return 'weak'
+  }
 
   function isNight(ms, tz) {
     const h = new Date(ms + (tz || 0) * MIN).getUTCHours()
@@ -120,12 +119,14 @@
       bornAt: now,
       time: now,
       ageMs: 0,
+      lifeV: 1,
       needs: { food: 80, water: 80, fun: 70, energy: 100, clean: 90, teeth: 100 },
       coins: START_COINS,
       items: { milk: 3, water: 3 },
       owned: {},
       sleeping: false,
       wokeUntil: 0,
+      faded: false,
       sick: false,
       sickMs: 0,
       starveMs: 0,
@@ -164,7 +165,9 @@
       name: cleanName(raw.name),
       bornAt: isNum(raw.bornAt) ? raw.bornAt : now,
       time: isNum(raw.time) ? raw.time : now,
-      ageMs: isNum(raw.ageMs) && raw.ageMs >= 0 ? raw.ageMs : 0,
+      ageMs: isNum(raw.ageMs) && raw.ageMs >= 0 ? Math.min(raw.ageMs, raw.lifeV === 1 ? LIFE_MS : LIFE_MS * 0.3) : 0, // старые сохранения с возрастами начинают с 30% счётчика
+      lifeV: 1,
+      faded: !!raw.faded && isNum(raw.ageMs) && raw.ageMs >= LIFE_MS,
       needs,
       coins: isNum(raw.coins) && raw.coins >= 0 ? Math.floor(raw.coins) : base.coins,
       items: count(raw.items),
@@ -191,8 +194,9 @@
       const dt = Math.min(STEP, to - t)
       const hrs = dt / HOUR
       const night = isNight(t + dt / 2, tz)
-      const stage = stageOf(s.ageMs).id
+      const stage = 'newborn'
       const tune = TUNING[stage]
+      if (s.faded) { s.sleeping = true; t += dt; continue } // крепко спит, пока не разбудит эликсир
 
       // сон: ночью сам, днём если совсем без сил; просыпается выспавшись
       if (!s.sleeping) {
@@ -225,9 +229,11 @@
       if (s.sick) {
         s.sickMs += dt
         if (s.sickMs >= SICK_MAX) { s.sick = false; s.sickMs = 0; s.starveMs = 0 }
-      } else {
-        s.ageMs += dt // растёт только здоровый
       }
+      // жизнь тает: в обычном темпе при хорошем уходе, быстрее при плохом, без игрока не медленнее обычного
+      const burn = burnRate(s.needs, s.sick)
+      s.ageMs += dt * (offline ? Math.max(1, burn * OFFLINE_RATE) : burn)
+      if (s.ageMs >= LIFE_MS) { s.ageMs = LIFE_MS; s.faded = true; s.sleeping = true }
       t += dt
     }
   }
@@ -277,6 +283,7 @@
 
   function checkCommon(s, it, id) {
     if (!it) return 'bad-item'
+    if (s.faded) return 'faded'
     if (s.sleeping) return 'sleeping'
     if (!(s.items[id] > 0)) return 'none'
     if (!it.stages.includes(stageOf(s.ageMs).id)) return 'not-for-age'
@@ -307,16 +314,10 @@
     return { state: s, ok: true, item: 'water', delta: applyFx(s, ITEMS.water.fx) }
   }
 
+  // У новорождённого зубов нет, а он теперь всегда новорождённый: действие оставлено для совместимости
   function brush(state, now, tz) {
     const s = prep(state, now, tz)
-    const bad = checkCommon(s, ITEMS.paste, 'paste')
-    if (bad) return fail(s, bad)
-    if (stageOf(s.ageMs).id === 'newborn') return fail(s, 'no-teeth')
-    if (s.needs.teeth >= 90) return fail(s, 'already-clean')
-    useItem(s, 'paste')
-    s.stats.brushed++
-    bondUp(s, 0.5)
-    return { state: s, ok: true, item: 'paste', delta: applyFx(s, ITEMS.paste.fx) }
+    return fail(s, 'no-teeth')
   }
 
   function bath(state, now, tz) {
@@ -342,6 +343,7 @@
   // Уложить спать или разбудить. Спать можно, пока силы ниже 80.
   function toggleSleep(state, now, tz) {
     const s = prep(state, now, tz)
+    if (s.faded) return fail(s, 'faded')
     if (s.sleeping) {
       s.sleeping = false
       s.wokeUntil = now + HOUR
@@ -354,6 +356,7 @@
 
   function medicine(state, now, tz) {
     const s = prep(state, now, tz)
+    if (s.faded) return fail(s, 'faded')
     if (!(s.items.medicine > 0)) return fail(s, 'none')
     if (!s.sick) return fail(s, 'healthy')
     useItem(s, 'medicine')
@@ -364,14 +367,23 @@
     return { state: s, ok: true, item: 'medicine' }
   }
 
+  // Эликсир молодости откатывает счётчик на 30 дней назад (то есть добавляет 30 дней жизни) и будит, если Тео крепко спит
   function elixir(state, now, tz) {
     const s = prep(state, now, tz)
     if (!(s.items.elixir > 0)) return fail(s, 'none')
-    const stageBefore = stageIndexOf(s.ageMs)
+    const wasFaded = s.faded
     useItem(s, 'elixir')
-    s.ageMs = Math.max(Math.min(s.ageMs, REJUV_MIN_AGE), s.ageMs - REJUV_DAYS * DAY)
+    s.ageMs = Math.max(0, s.ageMs - REJUV_DAYS * DAY)
+    s.faded = false
     s.stats.rejuvenations++
-    return { state: s, ok: true, item: 'elixir', stageBefore, stageAfter: stageIndexOf(s.ageMs), ageDays: Math.floor(s.ageMs / DAY) }
+    if (wasFaded) {
+      s.sleeping = false
+      s.wokeUntil = now + HOUR
+      for (const n of ['food', 'water', 'fun', 'clean']) s.needs[n] = Math.max(s.needs[n], 60)
+      s.needs.energy = Math.max(s.needs.energy, 70)
+    }
+    s.sick = false; s.sickMs = 0; s.starveMs = 0
+    return { state: s, ok: true, item: 'elixir', wasFaded, leftDays: Math.ceil((LIFE_MS - s.ageMs) / DAY), ageDays: Math.floor(s.ageMs / DAY) }
   }
 
   // Тео поздоровался после перерыва: сообщение «ты вернулся» больше не показываем.
@@ -462,9 +474,8 @@
   // ---------- данные для экрана ----------
   function view(state, now) {
     const s = normalize(state, isNum(now) ? now : 0)
-    const idx = stageIndexOf(s.ageMs)
-    const st = STAGES[idx]
-    const next = STAGES[idx + 1] || null
+    const idx = 0
+    const st = STAGES[0]
     const needs = NEEDS.map(id => {
       const value = Math.round(s.needs[id])
       return { id, name: NEED_NAMES[id], value, low: value < LOW, hidden: id === 'teeth' && st.id === 'newborn' }
@@ -472,9 +483,11 @@
     return {
       name: s.name,
       stage: { id: st.id, name: st.name, index: idx },
-      nextStage: next ? { id: next.id, name: next.name } : null,
+      nextStage: null,
       ageDays: Math.floor(s.ageMs / DAY),
-      daysToNext: next ? Math.max(0, Math.ceil(next.from - s.ageMs / DAY)) : null,
+      daysToNext: null,
+      life: lifeView(s),
+      faded: s.faded,
       needs,
       wants: needs.filter(n => n.low && !n.hidden).map(n => n.id),
       coins: s.coins,
@@ -484,6 +497,17 @@
       away: s.lastGapMs > 0 ? { ms: s.lastGapMs, at: s.lastGapAt } : null,
       items: Object.assign({}, s.items),
       owned: Object.assign({}, s.owned)
+    }
+  }
+
+  // Счётчик жизни: сколько осталось сейчас, сколько останется при таком уходе (projectedMs), настроение по остатку
+  function lifeView(s) {
+    const leftMs = Math.max(0, LIFE_MS - s.ageMs)
+    const fraction = leftMs / LIFE_MS
+    const burn = s.faded ? 1 : burnRate(s.needs, s.sick)
+    return {
+      totalMs: LIFE_MS, leftMs, leftDays: leftMs / DAY, fraction: round2(fraction),
+      burn: round2(burn), projectedMs: Math.round(leftMs / burn), phase: phaseOf(fraction, s.faded)
     }
   }
 
@@ -539,7 +563,7 @@
     STAGES: freezeDeep(STAGES.map(s => Object.assign({}, s))),
     ITEMS: freezeDeep(JSON.parse(JSON.stringify(ITEMS))),
     TUNING: freezeDeep(JSON.parse(JSON.stringify(TUNING))),
-    stageOf, isNight, localDay,
+    stageOf, isNight, localDay, burnRate, phaseOf, LIFE_MS,
     newGame, normalize, tick,
     feed, drink, brush, bath, pet, toggleSleep, medicine, elixir, rename, greeted, bestFood,
     buy, earn, rewardMove, rewardLevel, claimDaily,

@@ -23,6 +23,7 @@
     'already-clean': 'Он и так чистый',
     'not-tired': 'Тео ещё не хочет спать',
     sleeping: 'Тео спит. Не буди',
+    faded: 'Тео крепко спит. Разбудит только эликсир',
     'not-for-age': 'Это ему пока рано',
     'no-teeth': 'Зубки ещё не выросли',
     healthy: 'Тео не болеет',
@@ -283,7 +284,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       hits = RD.draw(ctx, W, H, {
         assets, cam, frame: f, scene: sc, now, stage: view.stage.id,
-        hud: { coins: view.coins, stageName: view.stage.name, ageDays: view.ageDays }
+        hud: { coins: view.coins, life: view.life, faded: view.faded }
       })
       // тёплая затемнялка для сна/ночи — заглушка, цвет подберёт Codex
       if (!RD.hasNightArt(assets) && (sc.room === 'dim' || sc.night)) { ctx.fillStyle = sc.room === 'dim' ? 'rgba(20,20,60,0.35)' : 'rgba(30,30,80,0.18)'; ctx.fillRect(0, 0, W, H) }

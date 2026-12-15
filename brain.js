@@ -45,15 +45,16 @@
     squeak: { emotion: 'cry', ms: [1500, 3000], rooms: ['main'], spot: 'center' }
   }
 
+  // Тео всегда новорождённый, поэтому дела зависят от фазы счётчика жизни (view.life.phase):
+  // joy — счастливый и весёлый, calm — спокойный, tired — уставший, weak — слабый, faded — крепко спит до эликсира.
   const WEIGHTS = {
-    newborn: { crawl: 5, lie: 5, squeak: 2, yawn: 2 },
-    baby: { 'wobble-walk': 4, sit: 3, sniff: 3, tumble: 2, yawn: 2, wag: 2 },
-    puppy: { zoomies: 5, 'chase-tail': 4, sniff: 3, 'play-toy': 4, tumble: 2, sit: 2, wag: 2, roll: 2 },
-    teen: { zoomies: 3, 'play-toy': 3, 'bring-toy': 2, sniff: 3, scratch: 2, sit: 2, 'look-window': 2, stretch: 2, roll: 1 },
-    young: { sit: 3, sniff: 3, stretch: 3, 'look-window': 3, scratch: 2, wag: 3, 'play-toy': 3, 'bring-toy': 2, zoomies: 2, roll: 1 },
-    adult: { sit: 4, sniff: 3, stretch: 3, 'look-window': 3, scratch: 2, wag: 3, 'play-toy': 2, 'bring-toy': 1, zoomies: 1, roll: 1 },
-    senior: { lie: 5, sit: 4, yawn: 3, stretch: 2, 'look-window': 3, wag: 2, sniff: 1 }
+    joy: { crawl: 3, wag: 4, sniff: 3, 'play-toy': 4, roll: 2, sit: 2, 'look-window': 2, stretch: 1, squeak: 1 },
+    calm: { crawl: 4, sit: 4, sniff: 3, wag: 2, 'look-window': 3, yawn: 2, 'play-toy': 2, lie: 2, stretch: 1 },
+    tired: { lie: 5, sit: 3, yawn: 4, crawl: 2, squeak: 1, sniff: 1 },
+    weak: { lie: 8, yawn: 3, squeak: 2, sit: 1 }
   }
+  const PHASE_SAD = { tired: ['sit', 'wag', 'sniff', 'crawl', 'squeak'], weak: ['sit', 'wag', 'sniff', 'crawl', 'squeak', 'yawn'] }
+  const phaseOf = view => (view.life && WEIGHTS[view.life.phase] ? view.life.phase : 'joy')
 
   // Что просит Тео, когда не хватает. need — id потребности, порог в view.low (30).
   // Порядок и вес решают, что важнее: вода, потом еда, потом радость, потом чистота и зубки.
@@ -97,6 +98,7 @@
 
   // Что сейчас важнее всего: 'sleeping' | 'sick' | 'need-<id>' | 'tired' | 'ok'
   function situation(view) {
+    if (view.faded) return 'faded'
     if (view.sleeping) return 'sleeping'
     if (view.sick) return 'sick'
     let best = null
@@ -116,16 +118,16 @@
     const c = ctx || {}
     const rand = c.rand || (() => 0.5)
     const here = c.here && ROOMS.includes(c.here.room) ? c.here.room : 'main'
-    const stage = view.stage.id
+    const phase = phaseOf(view)
     const need = id => view.needs.find(n => n.id === id)
     const sit = situation(view)
 
+    if (sit === 'faded') return intent(here, 'main', 'bed', 'sleep', 'sleep', 0, 'faded', 'elixir')
     if (sit === 'sleeping') return intent(here, 'main', 'bed', 'sleep', 'sleep', 0, 'sleeping')
     if (sit === 'sick') return intent(here, 'main', 'bed', 'lie-sick', 'sick', 0, 'sick', 'medicine')
     if (sit.startsWith('need-')) {
       const a = ASK.find(x => x.need === sit.slice(5))
-      const young = stage === 'newborn' || stage === 'baby'
-      const emotion = young && (a.need === 'food' || a.need === 'water') ? 'cry' : ASK_EMOTION[a.need]
+      const emotion = (a.need === 'food' || a.need === 'water') ? 'cry' : ASK_EMOTION[a.need]
       return intent(here, a.room, a.spot, 'ask', emotion, 0, sit, a.bubble)
     }
     if (sit === 'tired') return intent(here, 'main', 'bed', 'yawn', 'yawn', 0, 'tired', 'energy')
@@ -133,16 +135,15 @@
     // Идёт за игроком, если тот листает в другую комнату.
     const followP = 0.45 + (typeof view.bond === 'number' ? view.bond : 50) * 0.0055 // чем сильнее привязан, тем чаще идёт за игроком
     if (c.viewRoom && ROOMS.includes(c.viewRoom) && c.viewRoom !== here && rand() < followP) {
-      const walk = stage === 'newborn' ? 'crawl' : stage === 'baby' ? 'wobble-walk' : 'walk'
-      return intent(here, c.viewRoom, 'center', walk, 'joy', 0, 'follow')
+      return intent(here, c.viewRoom, 'center', 'crawl', 'joy', 0, 'follow')
     }
 
     // Иначе занимается своими делами.
     const weights = {}
-    for (const k of Object.keys(WEIGHTS[stage])) {
+    for (const k of Object.keys(WEIGHTS[phase])) {
       const def = IDLE[k]
       if (def.needs === 'ball' && !view.owned.ball) continue
-      weights[k] = WEIGHTS[stage][k]
+      weights[k] = WEIGHTS[phase][k]
     }
     const action = pickWeighted(weights, rand)
     const def = IDLE[action]
@@ -153,7 +154,8 @@
     const ms = Math.round(def.ms[0] + rand() * (def.ms[1] - def.ms[0]))
     const spot = room === here && def.spot !== 'window' ? def.spot : def.spot === 'window' ? 'window' : def.spot
     const lowMood = view.needs.filter(n => !n.hidden).reduce((s, n) => s + n.value, 0) / view.needs.filter(n => !n.hidden).length < 45
-    const emotion = lowMood && (action === 'sit' || action === 'wag') ? 'sadness' : def.emotion
+    const sad = lowMood && (action === 'sit' || action === 'wag') || (PHASE_SAD[phase] || []).includes(action)
+    const emotion = sad ? 'sadness' : def.emotion
     return intent(here, room, spot, action, emotion, ms, 'idle')
   }
 

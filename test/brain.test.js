@@ -6,9 +6,10 @@ const B = require('../brain.js')
 
 const T0 = Date.UTC(2026, 11, 15, 12, 0)
 const D = L.DAY
-function viewAt(days, patch) {
+// Тео всегда новорождённый. Первый параметр — остаток жизни в долях (1 = полный счётчик); старые вызовы с днями считаются полным счётчиком.
+function viewAt(left, patch) {
   const s = L.newGame(T0)
-  s.ageMs = days * D
+  s.ageMs = left > 0 && left <= 1 && !Number.isInteger(left) || left === 0 ? (1 - left) * L.LIFE_MS : 0
   s.needs = { food: 80, water: 80, fun: 80, energy: 90, clean: 80, teeth: 80 }
   Object.assign(s, patch || {})
   if (patch && patch.needs) s.needs = Object.assign({ food: 80, water: 80, fun: 80, energy: 90, clean: 80, teeth: 80 }, patch.needs)
@@ -39,16 +40,18 @@ test('болен: лежит и просит лекарство', () => {
   assert.equal(r.bubble, 'medicine')
 })
 
-test('голод: идёт к миске, малыш плачет, взрослый просит', () => {
-  const baby = B.decide(viewAt(5, { needs: { food: 10 } }), { here: { room: 'bath' } })
-  assert.equal(baby.room, 'kitchen')
-  assert.equal(baby.spot, 'food-bowl')
-  assert.equal(baby.emotion, 'cry')
-  assert.equal(baby.bubble, 'food')
-  assert.equal(baby.travelMs, 2 * B.HOP_MS)
-  const adult = B.decide(viewAt(40, { needs: { food: 10 } }), { here: { room: 'kitchen' } })
-  assert.equal(adult.emotion, 'beg')
-  assert.equal(adult.travelMs, 0)
+test('голод: идёт к миске и плачет', () => {
+  const r = B.decide(viewAt(5, { needs: { food: 10 } }), { here: { room: 'bath' } })
+  assert.equal(r.room, 'kitchen')
+  assert.equal(r.spot, 'food-bowl')
+  assert.equal(r.emotion, 'cry')
+  assert.equal(r.bubble, 'food')
+  assert.equal(r.travelMs, 2 * B.HOP_MS)
+  const here = B.decide(viewAt(40, { needs: { water: 10 } }), { here: { room: 'kitchen' } })
+  assert.equal(here.emotion, 'cry')
+  assert.equal(here.travelMs, 0)
+  const fun = B.decide(viewAt(40, { needs: { fun: 5 } }), { here: { room: 'main' } })
+  assert.equal(fun.emotion, 'sadness')
 })
 
 test('приоритет: вода важнее еды, еда важнее радости', () => {
@@ -57,11 +60,11 @@ test('приоритет: вода важнее еды, еда важнее ра
   assert.equal(B.decide(viewAt(40, { needs: { fun: 5, clean: 5 } })).bubble, 'fun')
 })
 
-test('грязный идёт в ванную, зубки у раковины', () => {
+test('грязный идёт в ванную, зубки не просит', () => {
   const dirty = B.decide(viewAt(40, { needs: { clean: 5 } }))
   assert.equal(dirty.room, 'bath'); assert.equal(dirty.spot, 'tub')
   const teeth = B.decide(viewAt(40, { needs: { teeth: 5 } }))
-  assert.equal(teeth.spot, 'sink')
+  assert.notEqual(teeth.bubble, 'teeth')
 })
 
 test('у новорождённого зубов нет — в ванную за зубками не идёт', () => {
@@ -75,15 +78,11 @@ test('очень уставший зевает у кроватки', () => {
   assert.equal(r.spot, 'bed')
 })
 
-test('идёт за игроком в другую комнату', () => {
+test('идёт за игроком в другую комнату: новорождённый ползёт', () => {
   const r = B.decide(viewAt(40), { here: { room: 'main' }, viewRoom: 'bath', rand: rnd(0.1) })
   assert.equal(r.why, 'follow')
   assert.equal(r.room, 'bath')
-  assert.equal(r.action, 'walk')
-  const baby = B.decide(viewAt(1), { here: { room: 'main' }, viewRoom: 'kitchen', rand: rnd(0.1) })
-  assert.equal(baby.action, 'crawl')
-  const b2 = B.decide(viewAt(5), { here: { room: 'main' }, viewRoom: 'kitchen', rand: rnd(0.1) })
-  assert.equal(b2.action, 'wobble-walk')
+  assert.equal(r.action, 'crawl')
 })
 
 test('иногда остаётся (30%), если игрок ушёл в другую комнату', () => {
@@ -91,19 +90,38 @@ test('иногда остаётся (30%), если игрок ушёл в др�
   assert.equal(r.why, 'idle')
 })
 
-test('возрасты ведут себя по-разному', () => {
+test('настроение по остатку жизни: сначала весёлый, потом спокойный, уставший, слабый', () => {
   const seen = {}
-  for (const [days, key] of [[1, 'newborn'], [5, 'baby'], [10, 'puppy'], [40, 'adult'], [400, 'senior']]) {
+  for (const [left, key] of [[1, 'joy'], [0.55, 'calm'], [0.3, 'tired'], [0.08, 'weak']]) {
     seen[key] = new Set()
-    for (let i = 0; i < 200; i++) seen[key].add(B.decide(viewAt(days), { rand: rnd(i / 200) }).action)
+    const v = viewAt(left, { owned: { ball: true } })
+    assert.equal(v.life.phase, key)
+    for (let i = 0; i < 300; i++) seen[key].add(B.decide(v, { rand: rnd(i / 300) }).action)
   }
-  assert.ok(seen.newborn.has('crawl'))
-  assert.ok(!seen.newborn.has('zoomies'))
-  assert.ok(seen.puppy.has('zoomies'))
-  assert.ok(seen.puppy.has('chase-tail'))
-  assert.ok(!seen.senior.has('zoomies'))
-  assert.ok(seen.senior.has('lie'))
-  assert.ok(!seen.adult.has('crawl'))
+  assert.ok(seen.joy.has('wag') && seen.joy.has('play-toy'))
+  assert.ok(!seen.joy.has('lie'))
+  assert.ok(seen.calm.has('sit') && seen.calm.has('look-window'))
+  assert.ok(seen.tired.has('lie') && seen.tired.has('yawn'))
+  assert.ok(!seen.tired.has('play-toy'))
+  assert.ok(seen.weak.has('lie'))
+  assert.ok(!seen.weak.has('wag') && !seen.weak.has('play-toy'))
+  // уставший и слабый грустят, весёлый нет
+  const emo = (left, act) => {
+    for (let i = 0; i < 300; i++) { const r = B.decide(viewAt(left, { owned: { ball: true } }), { rand: rnd(i / 300) }); if (r.action === act) return r.emotion }
+    return null
+  }
+  assert.equal(emo(0.3, 'sit'), 'sadness')
+  assert.equal(emo(0.08, 'sit'), 'sadness')
+  assert.notEqual(emo(1, 'wag'), 'sadness')
+})
+
+test('счётчик дошёл до нуля: крепко спит в корзинке, просит эликсир', () => {
+  const s = L.newGame(T0); s.faded = true; s.ageMs = L.LIFE_MS; s.sleeping = true
+  const r = B.decide(L.view(s, T0), { here: { room: 'kitchen' } })
+  assert.equal(r.why, 'faded')
+  assert.equal(r.action, 'sleep')
+  assert.equal(r.spot, 'bed')
+  assert.equal(r.bubble, 'elixir')
 })
 
 test('игрушечные действия только с мячиком', () => {
@@ -165,10 +183,13 @@ test('forCare: успех, отказ по возрасту, сыт, молчи�
   assert.equal(R.forCare('что-то', { ok: true }), null)
 })
 
-test('forChange: рост, болезнь, выздоровление, сон', () => {
-  const a = viewAt(2)
-  const b = viewAt(3)
-  assert.equal(R.forChange(a, b)[0].name, 'grow')
+test('forChange: смена фазы, затухание, болезнь, выздоровление, сон', () => {
+  const a = viewAt(0.8)
+  const b = viewAt(0.6)
+  assert.equal(R.forChange(a, b)[0].name, 'mood_shift')
+  assert.deepEqual(R.forChange(b, a), []) // откат эликсиром возвращает настроение, это показывает reaction rejuvenated
+  const s = L.newGame(T0); s.faded = true; s.ageMs = L.LIFE_MS; s.sleeping = true
+  assert.equal(R.forChange(viewAt(0.1), L.view(s, T0))[0].name, 'faded')
   assert.equal(R.forChange(viewAt(10), viewAt(10, { sick: true }))[0].name, 'got_sick')
   assert.equal(R.forChange(viewAt(10, { sick: true }), viewAt(10))[0].name, 'cured')
   assert.equal(R.forChange(viewAt(10), viewAt(10, { sleeping: true }))[0].name, 'care_sleep')

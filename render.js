@@ -22,7 +22,7 @@
   // Нужно, чтобы малыш на телефоне не терялся. Подбирается по картинке, одно число на возраст.
   const FRAME = { newborn: 0.5, baby: 0.58, puppy: 0.66, teen: 0.74, young: 0.8, adult: 0.84, senior: 0.84 } // доля ширины экрана
   const BOOST = { newborn: 1.6, baby: 1.4, puppy: 1.2, teen: 1.08, young: 1.03, adult: 1.0, senior: 1.0 }
-  const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊' } // ЗАГЛУШКА
+  const BUBBLE_ICON = { food: '🍖', water: '💧', fun: '🎾', clean: '🫧', teeth: '🦷', energy: '💤', medicine: '💊', elixir: '🧪' } // ЗАГЛУШКА
 
   const lerp = (a, b, t) => a + (b - a) * t
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -403,7 +403,21 @@
     ctx.fillText(String(h.coins), px + ph * 1.0, py + ph / 2 + 2)
     ctx.textAlign = 'right'
     ctx.font = `600 ${ph * 0.3}px system-ui, sans-serif`
-    ctx.fillText(h.stageName + ' · ' + h.ageDays + ' ' + dayWord(h.ageDays), px + pw - ph * 0.45, py + ph / 2 + 2)
+    const life = h.life
+    if (life) {
+      // счётчик жизни: сколько осталось и, если уход плохой, сколько останется при такой жизни
+      const lt = lifeText(life.leftMs, h.faded)
+      ctx.fillText(lt, px + pw - ph * 0.45, py + ph / 2 + 2)
+      const bw = pw - ph * 1.2, bx = px + ph * 0.6, by0 = py + ph - 7 * u
+      ctx.fillStyle = 'rgba(91,58,26,0.15)'; roundRect(ctx, bx, by0, bw, 4 * u, 2 * u); ctx.fill()
+      ctx.fillStyle = { joy: '#6CC24A', calm: '#C9C240', tired: '#E49A3A', weak: '#D8603A', faded: '#8A7AA8' }[life.phase] || '#6CC24A'
+      if (life.fraction > 0) { roundRect(ctx, bx, by0, bw * life.fraction, 4 * u, 2 * u); ctx.fill() }
+      if (!h.faded && life.burn > 1.05) {
+        ctx.font = `600 ${ph * 0.26}px system-ui, sans-serif`
+        ctx.fillStyle = '#C0392B'; ctx.textAlign = 'center'
+        ctx.fillText('при такой жизни: ' + lifeText(life.projectedMs, false), W / 2, py + ph + 36 * u)
+      }
+    }
     // точки комнат
     ctx.fillStyle = 'rgba(255,255,255,0.5)'
     for (let i = 0; i < 3; i++) {
@@ -427,6 +441,13 @@
     hits.push({ id: 'btn-shop', kind: 'button', room: -1, x: bx1, y: by, w: bs, h: bs })
     hits.push({ id: 'btn-play', kind: 'button', room: -1, x: bx2, y: by, w: bs, h: bs })
     ctx.restore()
+  }
+
+  function lifeText(ms, faded) {
+    if (faded || ms <= 0) return 'спит · нужно зелье'
+    const h = Math.ceil(ms / 3600000)
+    const d = Math.floor(h / 24), hh = h % 24
+    return d > 0 ? d + ' д ' + hh + ' ч' : hh + ' ч'
   }
 
   function dayWord(n) {
