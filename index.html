@@ -10,6 +10,7 @@ output{background:white;border-radius:18px;padding:9px 14px}canvas{display:block
 <header><h1>Маленький Тео</h1><strong id="age"></strong></header>
 <article><output id="talk">Привет! Погладь меня 🐾</output><canvas width="800" height="530" aria-label="Золотистый щенок Тео"></canvas></article>
 <section></section><nav></nav><footer></footer></main>
+<script src="mechanics.js"></script>
 <script>
 const $=q=>document.querySelector(q), c=$('canvas').getContext('2d'), OL='#3b2416'
 let sleeping=false, until=0, action=-1
@@ -37,25 +38,26 @@ function drawDog(c,i,cx,cy,size,o){const cl=o.closed,tg=o.tongue;c.save();c.tran
   c.fillStyle='rgba(255,255,255,.35)';ell(c,-9,-20,10,5,-.3);c.fill();
   ell(c,0,15,19,13);fs(c,'#FFEBB5',OL,2.5);
   eye(c,-13,-3,5.6,cl);eye(c,13,-3,5.6,cl);nose(c,0,9,6.5);mouth(c,0,17,6,tg);cheeks(c,8,22);c.restore()}
-const ages=['Манюня','Малыш','Ребёнок','Подросток','Взрослый']
-let pet={xp:0,stats:[65,75,80],time:Date.now()}
-try{pet=JSON.parse(localStorage.getItem('teo.v1'))||pet}catch{}
-const stage=()=>Math.min(4,Math.floor(pet.xp/5))
+// Правила, время вне игры и сохранение — в mechanics.js (TeoMechanics). Здесь только привязка к странице.
+const M=TeoMechanics
+let store=null
+try{store=localStorage}catch{}
+let pet=M.load(store,Date.now())
+const stage=()=>M.stageOf(pet.xp)
 function render(){
- const now=Date.now(), ticks=Math.floor((now-pet.time)/60000)
- if(ticks>0){pet.stats=pet.stats.map(v=>Math.max(0,v-ticks));pet.time+=ticks*60000}
- $('#age').textContent=ages[stage()]
- $('section').innerHTML=['Сытость','Радость','Силы'].map((name,i)=>'<label>'+name+'<progress max="100" value="'+pet.stats[i]+'"></progress></label>').join('')
- $('footer').textContent=stage()===4?'Тео вырос! 💛':'До этапа «'+ages[stage()+1]+'» ещё '+(5-pet.xp%5)+' 💛'
- try{localStorage.setItem('teo.v1',JSON.stringify(pet))}catch{$('footer').textContent='Сохранение недоступно'}
+ pet=M.tick(pet,Date.now())
+ const v=M.view(pet)
+ $('#age').textContent=v.age
+ $('section').innerHTML=v.stats.map(s=>'<label>'+s.name+'<progress max="100" value="'+s.value+'"></progress></label>').join('')
+ $('footer').textContent=v.footer
+ if(!M.save(store,pet))$('footer').textContent='Сохранение недоступно'
 }
 function care(i){
  render()
- const old=stage()
+ const r=M.care(pet,i,Date.now())
+ pet=r.state
  action=i;until=performance.now()+1600
- pet.stats=pet.stats.map((v,j)=>Math.min(100,Math.max(0,v+[[35,3,-4],[-10,35,-15],[-6,0,40],[0,12,0]][i][j])))
- pet.xp++
- $('#talk').textContent=stage()>old?'Я подрос! 💛':['Ням! Ещё кусочек?','Лови мячик!','Хр-р-р… 💤','Гладь ещё! 💛'][i]
+ $('#talk').textContent=r.message
  render()
 }
 ;['🍎 Кормить','🎾 Играть','🌙 Спать','💛 Гладить'].forEach((item,i)=>{
