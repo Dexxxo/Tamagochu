@@ -248,7 +248,7 @@ test('магазин: покупка, пачки, нехватка денег, �
   assert.equal(r.state.coins, 97)
   assert.equal(r.state.items.water, 6) // 3 было + пачка 3
   assert.equal(L.buy(s, 'elixir', 1, T0).reason, 'poor')
-  assert.equal(L.buy(s, 'elixir', 1, T0).need, 1400)
+  assert.equal(L.buy(s, 'elixir', 1, T0).need, 2900)
   assert.equal(L.buy(s, 'nope', 1, T0).reason, 'bad-item')
   assert.equal(L.buy(s, 'milk', 0, T0).reason, 'bad-qty')
   assert.equal(L.buy(s, 'milk', 1.5, T0).reason, 'bad-qty')

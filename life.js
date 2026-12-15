@@ -81,7 +81,7 @@
     paste: { kind: 'care', name: 'Зубная паста', price: 10, pack: 4, stages: ALL_STAGES, fx: { teeth: 60, fun: -3 } },
     shampoo: { kind: 'care', name: 'Шампунь', price: 12, pack: 3, stages: ALL_STAGES, fx: { clean: 70, fun: -5 } },
     medicine: { kind: 'medicine', name: 'Лекарство', price: 40, pack: 1, stages: ALL_STAGES, fx: {} },
-    elixir: { kind: 'elixir', name: 'Эликсир молодости', price: 1500, pack: 1, stages: ALL_STAGES, fx: {} },
+    elixir: { kind: 'elixir', name: 'Эликсир молодости', price: 3000, pack: 1, stages: ALL_STAGES, fx: {} },
     ball: { kind: 'toy', name: 'Мячик', price: 60, pack: 1, durable: true, stages: ALL_STAGES, fx: {} },
     pillow: { kind: 'bed', name: 'Подушка', price: 120, pack: 1, durable: true, stages: ALL_STAGES, fx: {} }
   }
