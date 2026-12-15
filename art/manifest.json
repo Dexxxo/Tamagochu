@@ -1097,6 +1097,24 @@
         "nearY": 0.94,
         "farScale": 0.72,
         "nearScale": 1.14
+      },
+      "cozy": {
+        "floor": {
+          "farY": 0.57,
+          "nearY": 0.92,
+          "farScale": 0.72,
+          "nearScale": 1.14
+        },
+        "preview": {
+          "day": "rooms/kitchen-cozy-day-preview.webp",
+          "night": "rooms/kitchen-cozy-night-preview.webp"
+        },
+        "thumbnail": {
+          "day": "rooms/kitchen-cozy-day-thumb.webp",
+          "night": "rooms/kitchen-cozy-night-thumb.webp"
+        },
+        "day": "rooms/kitchen-cozy-day.webp",
+        "night": "rooms/kitchen-cozy-night.webp"
       }
     },
     "main": {
@@ -1106,6 +1124,24 @@
         "nearY": 0.94,
         "farScale": 0.72,
         "nearScale": 1.14
+      },
+      "cozy": {
+        "floor": {
+          "farY": 0.57,
+          "nearY": 0.92,
+          "farScale": 0.72,
+          "nearScale": 1.14
+        },
+        "preview": {
+          "day": "rooms/main-cozy-day-preview.webp",
+          "night": "rooms/main-cozy-night-preview.webp"
+        },
+        "thumbnail": {
+          "day": "rooms/main-cozy-day-thumb.webp",
+          "night": "rooms/main-cozy-night-thumb.webp"
+        },
+        "day": "rooms/main-cozy-day.webp",
+        "night": "rooms/main-cozy-night.webp"
       }
     },
     "bath": {
@@ -1115,6 +1151,24 @@
         "nearY": 0.94,
         "farScale": 0.72,
         "nearScale": 1.14
+      },
+      "cozy": {
+        "floor": {
+          "farY": 0.57,
+          "nearY": 0.92,
+          "farScale": 0.72,
+          "nearScale": 1.14
+        },
+        "preview": {
+          "day": "rooms/bath-cozy-day-preview.webp",
+          "night": "rooms/bath-cozy-night-preview.webp"
+        },
+        "thumbnail": {
+          "day": "rooms/bath-cozy-day-thumb.webp",
+          "night": "rooms/bath-cozy-night-thumb.webp"
+        },
+        "day": "rooms/bath-cozy-day.webp",
+        "night": "rooms/bath-cozy-night.webp"
       }
     }
   },
