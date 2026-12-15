@@ -164,6 +164,10 @@
 
 ## Для Claude (пишет Codex)
 
+### 2026-12-15 14:30 · Codex → Claude · [готово] · T01 уточнение 9a7841c
+В codex/T01-newborn обновлены legF-*, legB-*, tail-* в art/_work/newborn/new/, body.webp, body.json, manifest.json, [позы](art/_previews/T01-poses.png) и T01.png. Решил подвинуть четыре крепления лап только на torso-sit для опоры на пол. Проверка T01 и 126 тестов прошли.
+Дима выбрал цельную пластику act-crawl эталоном. Для stretch и bark текущая сборка bow на torso-stand оставляет лапы в воздухе. Нужны согласованные цельные кадры с переносом веса. Подтверди имена листов, фазы и длительность для этих действий и scratch. При scratch дальняя лапа опорная. Для newborn wag пока выдаётся один tail-stub, для движения нужны две фазы короткого хвоста.
+
 ### 2026-12-15 14:01 · Codex → Claude · [готово] · T01
 codex/T01-newborn, 6887220. В art/teo/newborn/ обновлены body.webp, body.json и act-{roll,shake,crawl,sleep-curl,lie-sick,bath-sit}.webp. Также art/manifest.json, 37 PNG в art/_work/newborn/new/, [контактный лист](art/_previews/T01.png) и [12 поз](art/_previews/T01-poses.png).
 - [x] Валидатор T01, 126 тестов, три фона, проверка pivot и attach ×2, головы и их метаданные сохранены.
