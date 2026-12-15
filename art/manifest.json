@@ -2191,5 +2191,67 @@
  },
  "icons": {},
  "fx": {},
- "match3": {}
+ "match3": {
+  "tiles": {
+   "file": "match3/tiles.webp",
+   "cell": [
+    104,
+    104
+   ],
+   "order": [
+    "meat",
+    "bone",
+    "cheese",
+    "apple",
+    "water",
+    "bubble",
+    "toy",
+    "heart",
+    "star"
+   ],
+   "states": [
+    "idle",
+    "press",
+    "select",
+    "match",
+    "fly"
+   ]
+  },
+  "boosters": {
+   "file": "match3/boosters.webp",
+   "cell": [
+    104,
+    104
+   ],
+   "order": [
+    "rocket",
+    "bomb",
+    "rainbow",
+    "frisbee"
+   ]
+  },
+  "board": {
+   "file": "match3/board.webp",
+   "inner": 12
+  },
+  "backdrop": {
+   "file": "match3/veranda-day.webp"
+  },
+  "hud": {
+   "file": "match3/hud.webp"
+  },
+  "hudIcons": {
+   "file": "match3/hud-icons.webp",
+   "cell": [
+    64,
+    64
+   ],
+   "order": [
+    "coin",
+    "life",
+    "goal-done",
+    "star"
+   ]
+  }
+ }
 }
