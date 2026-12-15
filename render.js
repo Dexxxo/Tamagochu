@@ -88,14 +88,14 @@
     return { T, at, ox: -T.rect[2] / 2, oy: -bottom }
   }
 
-  function drawPart(ctx, bodyImg, kit, name, ax, ay, sc) {
+  function drawPart(ctx, bodyImg, kit, name, ax, ay, sc) { // sc здесь уже с учётом pixelRatio тела
     const p = partRect(kit, name)
     if (!p) return
     const [rx, ry, rw, rh] = p.rect
     ctx.drawImage(bodyImg, rx, ry, rw, rh, (ax - p.pivot[0]) * sc, (ay - p.pivot[1]) * sc, rw * sc, rh * sc)
   }
 
-  function drawHead(ctx, assets, stageKey, kit, f, ax, ay, sc, blink) {
+  function drawHead(ctx, assets, stageKey, kit, f, ax, ay, sc, scB, blink) { // ax, ay в пикселях тела (умножаем на scB), размер головы по sc
     const sheetKey = f.parts.head.sheet === 'heads-core' ? 'headsCore' : 'headsExtra'
     let m = kit[sheetKey]
     let img = assets.img[stageKey + (sheetKey === 'headsCore' ? ':core' : ':extra')]
@@ -109,7 +109,7 @@
     const cols = m.grid[0]
     const hs = m.scale * sc // экранный размер одного пикселя головы
     const [nx, ny] = m.neck[idx]
-    ctx.drawImage(img, (idx % cols) * cw, Math.floor(idx / cols) * ch, cw, ch, ax * sc - nx * hs, ay * sc - ny * hs, cw * hs, ch * hs)
+    ctx.drawImage(img, (idx % cols) * cw, Math.floor(idx / cols) * ch, cw, ch, ax * scB - nx * hs, ay * scB - ny * hs, cw * hs, ch * hs)
   }
 
   // Рисует Тео. px, py — точка пола под центром. sc — полный масштаб (экран / исходные пиксели).
@@ -118,7 +118,9 @@
     if (!found) return null
     const { kit, kitStage } = found
     const k = LENGTH[stage] / LENGTH[kitStage]
-    sc *= k
+    sc *= k // sc: экран / логический (1x) пиксель
+    const br = (kit.body && kit.body.pixelRatio) || 1 // тело нарисовано в br раз крупнее: rect/pivot/attach в пикселях файла
+    const scB = sc / br
     ctx.save()
     ctx.translate(px, py)
     if (f.facing === 'left') ctx.scale(-1, 1)
@@ -133,23 +135,25 @@
         const fr = Math.floor((now / 1000) * a.fps) % a.frames
         const cols = a.grid[0]
         const [cw, ch] = a.cell
-        ctx.drawImage(img, (fr % cols) * cw, Math.floor(fr / cols) * ch, cw, ch, -300 * sc, -a.floor * sc, cw * sc, ch * sc)
+        const ar = a.pixelRatio || 1 // клетка/пол/центр в пикселях файла (@2x = 2)
+        const sa = sc / ar
+        ctx.drawImage(img, (fr % cols) * cw, Math.floor(fr / cols) * ch, cw, ch, -(a.cx != null ? a.cx : 300 * ar) * sa, -a.floor * sa, cw * sa, ch * sa)
         box = { w: 220 * sc, h: 200 * sc }
       }
     } else {
       const bodyImg = assets.img[kitStage + ':body']
       const L = rigLayout(kit, f.parts)
       const { T, at } = L
-      ctx.translate(L.ox * sc, L.oy * sc)
-      const legAt = (name, key) => drawPart(ctx, bodyImg, kit, name, at[key][0], at[key][1], sc)
+      ctx.translate(L.ox * scB, L.oy * scB)
+      const legAt = (name, key) => drawPart(ctx, bodyImg, kit, name, at[key][0], at[key][1], scB)
       legAt(f.parts.legBF, 'legBF'); legAt(f.parts.legFF, 'legFF')
       // торс: левый верхний угол прямоугольника в начале координат
-      ctx.drawImage(bodyImg, T.rect[0], T.rect[1], T.rect[2], T.rect[3], 0, 0, T.rect[2] * sc, T.rect[3] * sc)
-      drawPart(ctx, bodyImg, kit, f.parts.tail, at.tail[0], at.tail[1], sc)
+      ctx.drawImage(bodyImg, T.rect[0], T.rect[1], T.rect[2], T.rect[3], 0, 0, T.rect[2] * scB, T.rect[3] * scB)
+      drawPart(ctx, bodyImg, kit, f.parts.tail, at.tail[0], at.tail[1], scB)
       legAt(f.parts.legBN, 'legBN'); legAt(f.parts.legFN, 'legFN')
-      if (f.parts.neckwear && kit.body.parts[f.parts.neckwear]) drawPart(ctx, bodyImg, kit, f.parts.neckwear, at.ribbon[0], at.ribbon[1], sc)
-      drawHead(ctx, assets, kitStage, kit, f, at.head[0], at.head[1], sc, f.blink)
-      box = { w: T.rect[2] * 1.6 * sc, h: -L.oy * 1.7 * sc }
+      if (f.parts.neckwear && kit.body.parts[f.parts.neckwear]) drawPart(ctx, bodyImg, kit, f.parts.neckwear, at.ribbon[0], at.ribbon[1], scB)
+      drawHead(ctx, assets, kitStage, kit, f, at.head[0], at.head[1], sc, scB, f.blink)
+      box = { w: T.rect[2] * 1.6 * scB, h: -L.oy * 1.7 * scB }
     }
     ctx.restore()
     return box
@@ -231,8 +235,9 @@
         if (/^bowl-food-/.test(id) && id !== 'bowl-food-' + (s.frame.props['food-bowl'] || 'empty')) continue
         if (/^bowl-water-/.test(id) && id !== 'bowl-water-' + (s.frame.props['water-bowl'] || 'empty')) continue
         if (/^tub-(front|back)-/.test(id) && !id.endsWith('-' + (s.frame.props.tub || 'empty'))) continue
-        const w = img.width * p.scale * k
-        const h = img.height * p.scale * k
+        const ppr = p.pixelRatio || 1 // картинка предмета @2x: pixelRatio 2 в манифесте у предмета
+        const w = (img.width / ppr) * p.scale * k
+        const h = (img.height / ppr) * p.scale * k
         const x = X + p.pos[0] * wR
         const y = oy + p.pos[1] * roomH
         let sortY = p.pos[1]

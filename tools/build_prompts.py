@@ -20,7 +20,7 @@ def C(task, id, title, file, size, why, when, draw, variants=None, notes="", ref
 # ---------------- T01: тело newborn в цвет ----------------
 body = json.load(open(os.path.join(ROOT, 'art/teo/newborn/body.json'), encoding='utf-8'))['parts']
 def sz(names): return "; ".join(f"{n} {body[n]['rect'][2]*2}×{body[n]['rect'][3]*2}" for n in names if n in body)
-T1_REF = "Референс обязательно: старая картинка этой детали (форма, наклон, размер остаются) + heads-core.webp (цвет и мех). Перекрась и перерисуй мех, силуэт не меняй."
+T1_REF = "Порядок: старые детали уже вырезаны в art/_work/newborn/old/<имя>.png (контактный лист old-contact.png). Нарисуй новую деталь с тем же именем и положи в art/_work/newborn/new/<имя>.png (прозрачный фон, любой размер, лучше вдвое крупнее старой). Когда все детали готовы: python3 tools/assemble_parts.py newborn (сам впишет, соберёт body.webp и body.json в @2x и обновит манифест). Референс обязательно: старая картинка этой детали (форма, наклон, размер остаются) + heads-core.webp (цвет и мех). Перекрась и перерисуй мех, силуэт не меняй."
 C('T01','T01-a','Туловище newborn (5 поз) в цвет головы','art/teo/newborn/body.webp (части torso-*)','@2x: '+sz(['torso-stand','torso-sit','torso-lie','torso-belly-up','torso-curl']),
   'Из этих частей собирается Тео в 90% кадров, когда он ходит, сидит, лежит. Сейчас туловище бледное и не совпадает с головой, поэтому собака выглядит склеенной.',
   'Всегда: любое действие Тео в возрасте 0–3 дня. Игрок видит его почти постоянно.',

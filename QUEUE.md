@@ -10,7 +10,7 @@
 ---
 
 ## Блок A. Срочно: исправить Тео и дом
-- [ ] **T01 Тело newborn в цвет головы, без белых плеч, @2x.** Документы: `ART_BIBLE.md` §2–3, `TASKS_CODEX.md` 1.1. Перерисовать `torso-*`, `leg*`, `tail-*` и тело в `act-*`. Голову не трогать. Сохранить `rect/pivot/attach`/имена/порядок кадров, в манифесте `pixelRatio: 2`. Проверка: `validate_assets.py T01 --age newborn` и `assemble_check.py newborn`.
+- [ ] **T01 Тело newborn в цвет головы, без белых плеч, @2x.** Документы: `ART_BIBLE.md` §2–3, `TASKS_CODEX.md` 1.1. Перерисовать `torso-*`, `leg*`, `tail-*` и тело в `act-*`. Голову не трогать. Сохранить `rect/pivot/attach`/имена/порядок кадров, в манифесте `pixelRatio: 2`. Старые детали уже вырезаны: `art/_work/newborn/old/*.png`. Новые клади в `art/_work/newborn/new/<то же имя>.png`, затем `python3 tools/assemble_parts.py newborn` собирает @2x тело сам (рендерер @2x уже поддерживает). Для целых кадров (`act-*`): клетка `1200×880`, в манифесте у позы `pixelRatio: 2`, `floor: 820`, `cx: 600`. Проверка: `validate_assets.py T01 --age newborn` и `assemble_check.py newborn`.
 - [ ] **T02 Фоны 1080×2160, три комнаты, день и ночь (вариант `cozy`).** Документы: `ART_BIBLE.md` §8, `WATER_AND_LIGHT.md` §4. Файлы `art/rooms/<kitchen|main|bath>-cozy-day.webp` и `-cozy-night.webp`, поле `floor`, превью 256×384. Без предметов, на которые нажимают. Зависит от: нет.
 - [ ] **T03 Нажимаемые предметы отдельно, @2x.** Документы: `ART_BIBLE.md` §7, `ART.md` 6.2, `INTERACTIONS.md` §5. Миски еды/воды (3 уровня), `bed-basket` и `bed-dog` и `bed-dog-pillow` (слои `back` и `front`), ванна (`tub-back/front` × empty/low/mid/full), раковина, телефон-столик, сумка, корзина игрушек, мячик, окно, лампа, полотенце, шампунь. Тень на полу внутри картинки. Зависит от: T02.
 
