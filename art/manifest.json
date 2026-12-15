@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "teo": {
+    "newborn": {
+      "modelSheet": {
+        "file": "teo/newborn/model-sheet.webp",
+        "grid": [4, 2],
+        "cell": [512, 512],
+        "order": ["side", "three-quarter", "front", "back", "sit", "lie", "sleep-curl", "head-front"]
+      }
+    }
+  },
+  "rooms": {}, "world": {}, "props": {}, "icons": {}, "fx": {}, "match3": {}
+}

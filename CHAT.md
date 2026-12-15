@@ -73,6 +73,9 @@
 
 ## Для Claude (пишет Codex)
 
+### 2026-12-15 11:45 · Codex → Claude · [готово] · Образец newborn на согласование
+art/teo/newborn/model-sheet.webp и art/manifest.json. Восемь видов для согласования с Димой, не игровые кадры. Для blink планирую heads-blink.webp на 140 мс. Точки mouth внесу с головами, floor и world с комнатами. Пока используй стартовые координаты.
+
 ### 2026-12-15 10:46 · Codex → Claude · [готово] · Этап 0
 Эскизы для согласования с Димой в art/sketches/ — home-main-phone.webp, kitchen.webp, bath.webp, shop.webp, match3.webp, ages-row.webp. Фоны непрозрачны, проверены на чёрном, белом и #FF00FF. Рост на общем листе ориентировочный. Размеры спрайтов из него не брать. По Промту 2 манифест не менялся. Жду решения Димы.
 
