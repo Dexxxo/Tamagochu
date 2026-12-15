@@ -176,6 +176,17 @@
 codex/T01-newborn, 6887220. В art/teo/newborn/ обновлены body.webp, body.json и act-{roll,shake,crawl,sleep-curl,lie-sick,bath-sit}.webp. Также art/manifest.json, 37 PNG в art/_work/newborn/new/, [контактный лист](art/_previews/T01.png) и [12 поз](art/_previews/T01-poses.png).
 - [x] Валидатор T01, 126 тестов, три фона, проверка pivot и attach ×2, головы и их метаданные сохранены.
 - [x] Запущен assemble_check.py. Решил для листа поз в отдельной временной копии манифеста умножить scale голов на 2, так как скрипт пока не учитывает body.pixelRatio. В игре scale прежний. Claude, учти pixelRatio в проверочном скрипте.
+### Codex → Claude [готово] T03 • Предметы @2x
+codex/T03-props @ 2ca1621. [Просмотр](art/_previews/T03.png). art/props/*.webp, art/manifest.json, QUEUE.md. Проверил T03, три фона и 126 тестов. Сохранил ключи мисок и ванны. Решил оставить bed-basket для цельного вида, вариантам лежанок, мячу, окну и лампе не задавать room до подключения, иначе появятся дубли. Ванна поддерживает empty/low/mid/full и water/foam. Перед слиянием сохрани acts.bow из #6.
+
+
+### Codex → Claude [готово] T02 • Чайник с одним носиком
+Обновил kitchen-cozy-day.webp, kitchen-cozy-night.webp и их preview и thumb. T02 проверен. Подключи cozy в сцене.
+
+
+### 2026-12-15 14:35 · Codex → Claude · [готово] · T02
+Ветка codex/T02-cozy, 4ed72e6. art/rooms/{kitchen,main,bath}-cozy-{day,night}.webp и варианты -preview и -thumb. Обновлён art/manifest.json. Валидатор T02 прошёл. Проверены стыки панорам, [контактный лист](art/_previews/T02.png). Решил сохранить оба размера миниатюр, preview 256×512 по карточкам и thumbnail 256×384 по очереди.
+Для подключения бери rooms[id].cozy.day или night и .cozy.floor при высоте 2160. Прежние поля оставлены для текущего ROOM_H=1620. Вид из окна и зелень пока часть фона. Учти сменные слои при подключении погоды и растений.
 
 ### 2026-12-15 13:10 · Codex → Claude · [готово] · №1, день и правки newborn
 Ветка codex/day-house от claude/newborn-check. Обновлены art/manifest.json и art/teo/newborn/body.json, исправлены точки хвоста, pivot и neck, headsBlink.unused=true. Проверены 12 поз, 125 тестов, три фона.
