@@ -54,7 +54,7 @@
 
     let W = 390, H = 724, safe = { safeTop: 0, safeBottom: 0 }
     let lay = LY.compute(W, H, safe)
-    const S = { level: null, levelNo: 1, sel: null, down: null, overlay: null, flights: [], stockBefore: null, lastInput: 0, hint: null, hits: [], teoHit: null }
+    const S = { blend: { bed: 0, tub: 0 }, dt: 16, level: null, levelNo: 1, sel: null, down: null, overlay: null, flights: [], stockBefore: null, lastInput: 0, hint: null, hits: [], teoHit: null }
 
     function resize(w, h, opt) {
       W = w; H = h; safe = Object.assign({ safeTop: 0, safeBottom: 0 }, opt || {})
@@ -341,26 +341,58 @@
       if (im) ctx.drawImage(im, r.x, r.y, r.w, r.h)
     }
 
-    function drawStations(ctx, view) {
+    // Что нарисовано на станциях: ванночка с водой или пеной, пока Тео в ней купается, иначе по запасу
+    let tubLook = null
+    function drawStations(ctx, view, frontLater) {
       const st = lay.stations, lvl = stockLevel(view)
-      sprite(ctx, 'tub-back-' + lvl.tub, st.tub.sprite)
-      sprite(ctx, 'tub-front-' + lvl.tub, st.tub.sprite)
+      const tub = tubLook || lvl.tub
+      sprite(ctx, 'tub-back-' + tub, st.tub.sprite)
+      if (!frontLater.tub) sprite(ctx, 'tub-front-' + tub, st.tub.sprite)
       sprite(ctx, 'bed-basket-back', st.bed.sprite)
-      sprite(ctx, 'bed-basket-front', st.bed.sprite)
+      if (!frontLater.bed) sprite(ctx, 'bed-basket-front', st.bed.sprite)
       sprite(ctx, 'toy-basket', st.toys.sprite)
       sprite(ctx, 'bowl-food-' + lvl.bowlFood, st['food-bowl'].sprite)
       sprite(ctx, 'bowl-water-' + lvl.bowlWater, st['water-bowl'].sprite)
+    }
+    // передний бортик корзины и ванночки рисуется поверх Тео, когда он в них
+    function drawFronts(ctx, view, frontLater) {
+      const st = lay.stations, lvl = stockLevel(view)
+      if (frontLater.tub) sprite(ctx, 'tub-front-' + (tubLook || lvl.tub), st.tub.sprite)
+      if (frontLater.bed) sprite(ctx, 'bed-basket-front', st.bed.sprite)
+    }
+
+    // Где сейчас Тео: на полу или внутри корзины/ванночки. Лежит он только в корзинке, плещется только в ванночке.
+    const IN_BED = { sleep: 1, lie: 1, 'lie-sick': 1, 'lie-down': 1, 'lie-down-sick': 1, 'get-up': 1, 'get-up-sick': 1 }
+    const IN_STATION_K = { bed: 0.6, tub: 0.55 } // размер Тео внутри: по ширине станции
+    function placeTeo(f) {
+      let p = lay.teo.toScreen(f.x, f.d)
+      const bedX = (LY.STRIP_SPOTS.bed.px / LY.DW) * 1
+      const want = { bed: !!IN_BED[f.action] && Math.abs(f.x - bedX) < 0.14, tub: f.action === 'bath' || !!(f.props && (f.props.tub === 'water' || f.props.tub === 'foam')) }
+      let k = 1
+      for (const id of ['bed', 'tub']) {
+        const target = want[id] ? 1 : 0
+        const rate = Math.min(1, S.dt / 420)
+        S.blend[id] += (target - S.blend[id]) * rate
+        if (Math.abs(S.blend[id] - target) < 0.004) S.blend[id] = target
+        const q = ease(clamp(S.blend[id], 0, 1))
+        if (q <= 0) continue
+        const sp = lay.stations[id].sprite
+        const to = { x: sp.x + sp.w * 0.5, y: sp.y + sp.h * (id === 'bed' ? 0.8 : 0.72) }
+        p = { x: p.x + (to.x - p.x) * q, y: p.y + (to.y - p.y) * q }
+        k *= 1 + (IN_STATION_K[id] - 1) * q
+      }
+      return { p, k }
     }
 
     function drawTeo(ctx, now, o) {
       S.teoHit = null
       const f = o.frame
       if (!f) return
-      const p = lay.teo.toScreen(f.x, f.d)
-      const teoW = lay.teo.bodyW * (LY.TEO_DRAW || 1) // в полосе Тео меньше, чем в макете, чтобы не заслонять миски и ванночку
+      const pl = placeTeo(f), p = pl.p
+      const teoW = lay.teo.bodyW * (LY.TEO_DRAW || 1) * pl.k // в полосе Тео меньше, чем в макете, чтобы не заслонять миски и ванночку
       const sc = teoW / (RD.LENGTH.newborn || 180)
       // мягкая тень на полу
-      ctx.fillStyle = 'rgba(80,50,20,0.16)'
+      ctx.fillStyle = 'rgba(80,50,20,' + (0.16 * (1 - Math.max(S.blend.bed, S.blend.tub))).toFixed(3) + ')'
       ctx.beginPath(); ctx.ellipse(p.x, p.y + 2 * lay.k, teoW * 0.36, 7 * lay.k, 0, 0, Math.PI * 2); ctx.fill()
       RD.drawTeo(ctx, assets, o.stage || 'newborn', f, p.x, p.y, sc, now)
       const w = teoW * 0.7, h = teoW * 0.6 // только тело: чтобы касание миски рядом не принималось за касание Тео
@@ -458,9 +490,14 @@
         const h = M.hint(lv.g)
         if (h) { const a = Array.isArray(h) ? h : [h.r1, h.c1, h.r2, h.c2]; S.hint = { a: { r: a[0], c: a[1] }, b: { r: a[2], c: a[3] } } }
       }
+      S.dt = dt
       drawBackdrop(ctx)
-      drawStations(ctx, view)
+      const f = o.frame
+      tubLook = f && f.props && (f.props.tub === 'water' || f.props.tub === 'foam') ? f.props.tub : null
+      const later = { bed: S.blend.bed > 0.02, tub: S.blend.tub > 0.02 }
+      drawStations(ctx, view, later)
       drawTeo(ctx, now, o)
+      drawFronts(ctx, view, later)
       drawBoard(ctx, now)
       drawHud(ctx, view)
       drawFlights(ctx, now, view)

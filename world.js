@@ -77,7 +77,7 @@
   let VISIBLE = 1 / 1.18
 
   // Скорость в ширинах комнаты за секунду. gait — что рисовать.
-  const SPEED = {
+  let SPEED = {
     crawl: { walk: 0.06, run: 0.06 },
     'wobble-walk': { walk: 0.12, run: 0.2 },
     walk: { newborn: 0, baby: 0, puppy: 0.26, teen: 0.3, young: 0.3, adult: 0.28, senior: 0.17 },
@@ -287,6 +287,7 @@
       for (const k of Object.keys(cfg.bodyFrac)) { if (k in nf && okNum(cfg.bodyFrac[k], 0.1, 1)) { nf[k] = cfg.bodyFrac[k]; applied++ } else rejected++ }
       BODY_FRAC = nf
     }
+    if (cfg.crawlSpeed != null) { if (okNum(cfg.crawlSpeed, 0.02, 0.5)) { SPEED = Object.assign({}, SPEED, { crawl: { walk: cfg.crawlSpeed, run: cfg.crawlSpeed } }); applied++ } else rejected++ }
     if (cfg.view && okNum(cfg.view.visible, 0.5, 1)) { VISIBLE = cfg.view.visible; applied++ }
     for (const room of Object.keys(cfg.obstacles || {})) {
       const list = cfg.obstacles[room]

@@ -79,15 +79,27 @@
       if (rule) { const rr = A.react(actor, rule, now, view, ctxFor()); actor = rr.actor; handle(rr.events) }
     } catch (e) { /* нет реакции — не страшно */ }
     prevView = view
+    errands(now)
+  }
+
+  // Тео сам берёт из запаса, что ему нужно (TeoDirector): ест, пьёт, купается, играет. В режиме «три в ряд» это его дело, не игрока.
+  let lastErrand = 0
+  function errands(now) {
+    if (!screen || !window.TeoDirector) return
+    if (!window.TeoDirector.ready(now, lastErrand, actor)) return
+    const e = window.TeoDirector.errand(view)
+    if (!e) return
+    lastErrand = now
+    care(e.kind, true)
   }
 
   // ---------- уход ----------
-  function care(kind) {
+  function care(kind, quiet) {
     const now = nowMs()
     let res
     if (kind === 'feed') {
       const id = L.bestFood(state, now)
-      if (!id) { toast(TEXT.none); return }
+      if (!id) { if (!quiet) toast(TEXT.none); return }
       res = L.feed(state, id, now, TZ)
     } else if (kind === 'drink') res = L.drink(state, now, TZ)
     else if (kind === 'brush') res = L.brush(state, now, TZ)
@@ -100,7 +112,7 @@
     else return
     state = res.state
     view = L.view(state, now)
-    if (!res.ok && TEXT[res.reason] && res.reason !== 'cooldown') toast(TEXT[res.reason])
+    if (!res.ok && !quiet && TEXT[res.reason] && res.reason !== 'cooldown') toast(TEXT[res.reason])
     if (kind === 'playToy') {
       // игрушка из запаса: своей сцены у актора нет, Тео радуется как при поглаживании
       const rule = res.ok ? R.reactionFor('care_pet') : null

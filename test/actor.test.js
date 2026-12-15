@@ -596,5 +596,7 @@ test('actor: вылечили в корзинке: встаёт листом get
   }
   assert.equal(seen[0], 'get-up-sick')
   assert.ok(seen.includes('sit') && seen.includes('jump'))
-  assert.ok(!seen.includes('get-up'), 'больной встаёт листом для сна')
+  const sleepAt = seen.indexOf('lie-down') // дальше он может сам лечь спать, это нормально
+  const head = sleepAt < 0 ? seen : seen.slice(0, sleepAt)
+  assert.ok(!head.includes('get-up'), 'больной встаёт листом для сна')
 })

@@ -26,7 +26,7 @@
   // Что делает Тео, когда нужды в порядке. emotion — мимика, ms — сколько держать (от, до).
   // rooms — где так бывает. По возрастам разные веса: щенок носится, старичок лежит.
   const IDLE = {
-    sit: { emotion: 'joy', ms: [4000, 9000], rooms: ['main', 'kitchen', 'bath'], spot: 'center' },
+    sit: { emotion: 'joy', ms: [7000, 14000], rooms: ['main', 'kitchen', 'bath'], spot: 'center' },
     lie: { emotion: 'drowsy', ms: [6000, 14000], rooms: ['main'], spot: 'center' },
     sniff: { emotion: 'curiosity', ms: [3000, 6000], rooms: ['main', 'kitchen', 'bath'], spot: 'center' },
     scratch: { emotion: 'pet', ms: [2500, 4500], rooms: ['main'], spot: 'center' },
@@ -47,11 +47,13 @@
 
   // Тео всегда новорождённый, поэтому дела зависят от фазы счётчика жизни (view.life.phase):
   // joy — счастливый и весёлый, calm — спокойный, tired — уставший, weak — слабый, faded — крепко спит до эликсира.
+  // Правило: без игры Тео не валяется на полу. Лежит он только когда спит или болеет, и тогда в корзинке.
+  // Пока игрок играет, Тео в основном сидит и смотрит на поле: так видно, что он «болеет» за игру.
   const WEIGHTS = {
-    joy: { crawl: 3, wag: 4, sniff: 3, 'play-toy': 4, roll: 2, sit: 2, 'look-window': 2, stretch: 1, squeak: 1 },
-    calm: { crawl: 4, sit: 4, sniff: 3, wag: 2, 'look-window': 3, yawn: 2, 'play-toy': 2, lie: 2, stretch: 1 },
-    tired: { lie: 5, sit: 3, yawn: 4, crawl: 2, squeak: 1, sniff: 1 },
-    weak: { lie: 8, yawn: 3, squeak: 2, sit: 1 }
+    joy: { sit: 7, wag: 2, sniff: 2, crawl: 2, 'look-window': 1, scratch: 1, 'play-toy': 1 },
+    calm: { sit: 8, sniff: 2, crawl: 2, 'look-window': 1, yawn: 1, scratch: 1 },
+    tired: { sit: 6, yawn: 4, crawl: 1 },
+    weak: { sit: 6, yawn: 3, squeak: 1 }
   }
   const PHASE_SAD = { tired: ['sit', 'wag', 'sniff', 'crawl', 'squeak'], weak: ['sit', 'wag', 'sniff', 'crawl', 'squeak', 'yawn'] }
   const phaseOf = view => (view.life && WEIGHTS[view.life.phase] ? view.life.phase : 'joy')

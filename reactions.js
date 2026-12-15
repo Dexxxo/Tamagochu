@@ -21,6 +21,7 @@
   const RULES = {
     touch: { emotion: 'pet', action: 'wag', ms: 1200, priority: 2 }, // тап по Тео
     match: { emotion: 'joy', action: 'wag', ms: 700, priority: 1 }, // обычное совпадение
+    heart: { emotion: 'pet', action: 'wag', ms: 1300, priority: 2 }, // собрал сердечки: Тео радуется им
     eat: { emotion: 'joy', action: 'eat', ms: 900, priority: 2 }, // вкусняшки долетели до Тео
     combo: { emotion: 'laugh', action: 'jump', ms: 1200, priority: 3 }, // 3–4 каскада подряд
     combo_big: { emotion: 'bark', action: 'jump', ms: 1400, priority: 4 }, // 5+ каскадов
@@ -129,6 +130,7 @@
     if (s.specialsUsed.some(x => x !== 'ball')) out.push(reactionFor('special_used'))
     if (s.specialsMade.length) out.push(reactionFor('special_made'))
     if (result.events.some(e => e.type === 'shuffle')) out.push(reactionFor('shuffle'))
+    if (s.resources && s.resources.heart > 0) out.push(reactionFor('heart'))
     if (s.cleared > 0) out.push(reactionFor('match'))
     out.sort((a, b) => b.priority - a.priority)
     return out

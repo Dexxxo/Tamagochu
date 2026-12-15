@@ -99,11 +99,11 @@ test('настроение по остатку жизни: сначала вес
     for (let i = 0; i < 300; i++) seen[key].add(B.decide(v, { rand: rnd(i / 300) }).action)
   }
   assert.ok(seen.joy.has('wag') && seen.joy.has('play-toy'))
-  assert.ok(!seen.joy.has('lie'))
+  for (const k of Object.keys(seen)) for (const bad of ['lie', 'roll', 'tumble']) assert.ok(!seen[k].has(bad), 'без игры Тео не валяется на полу: ' + k + ' ' + bad)
   assert.ok(seen.calm.has('sit') && seen.calm.has('look-window'))
-  assert.ok(seen.tired.has('lie') && seen.tired.has('yawn'))
+  assert.ok(seen.tired.has('sit') && seen.tired.has('yawn'))
   assert.ok(!seen.tired.has('play-toy'))
-  assert.ok(seen.weak.has('lie'))
+  assert.ok(seen.weak.has('yawn'))
   assert.ok(!seen.weak.has('wag') && !seen.weak.has('play-toy'))
   // уставший и слабый грустят, весёлый нет
   const emo = (left, act) => {
