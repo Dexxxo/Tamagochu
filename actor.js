@@ -77,8 +77,24 @@
     return W.place(st.room, st.where)
   }
 
+  // Позы «внизу»: из них нельзя сразу пойти, сначала встаёт. И позы, в которые сначала ложатся.
+  const LOW_POSE = { sit: 1, beg: 1, ask: 1, roll: 1 }
+  const LYING = { lie: 1, sleep: 1, 'lie-sick': 1, 'lie-down': 1 }
+
+  // Плавный переход между позами: вставляет короткий шаг «встаёт» или «ложится», если без него было бы резко.
+  // Возвращает шаг-переход или null. Листы act-get-up и act-lie-down рисует Codex, пока их нет, играет сборка из деталей.
+  function transitionFor(a, st) {
+    const prev = a.curAction || 'idle'
+    const next = st.type === 'go' ? 'walk' : st.action
+    if (LYING[prev] && !LYING[next] && next !== 'get-up') return doing('get-up', 'drowsy', 800)
+    if (LOW_POSE[prev] && st.type === 'go') return doing('idle', 'joy', 350)
+    if (!LYING[prev] && !LOW_POSE[prev] && LYING[next]) return doing('lie-down', 'drowsy', 800)
+    return null
+  }
+
   function startStep(a, st, t, events, ctx) {
     a.step = st
+    a.curAction = st.type === 'go' ? 'walk' : st.action
     a.stepStart = t
     if (st.type === 'go') {
       const target = resolve(a, st)
@@ -324,7 +340,10 @@
       if (now - t > FAST) t = now
       if (!a.script.length) a.script = think(a, view, c, t, events)
       if (!a.script.length) a.script = [doing('idle', 'joy', 1000)]
-      startStep(a, a.script.shift(), t, events, c)
+      let next = a.script.shift()
+      const tr = transitionFor(a, next)
+      if (tr) { a.script.unshift(next); next = tr }
+      startStep(a, next, t, events, c)
       if (a.stepEnd > now) break
     }
     return { actor: a, events }

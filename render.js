@@ -174,6 +174,11 @@
   // Пустые поля сверху и снизу (высокие телефоны) зарисованы продолжением картинки. ЗАГЛУШКА: нужны более высокие фоны от Codex.
   const ZOOM = 1.18
   const pan = {}
+  // Плавная смена позы: при смене листа или позы старый кадр 180 мс растворяется в новый (чтобы Тео не «щёлкал» между позами)
+  const FADE_MS = 180
+  let fade = null // { key, t0, prev: {frame, now} | null }, last: {frame, now}
+  let lastTeo = null
+  const poseKey = f => (f.parts && f.parts.source === 'act' ? 'act:' + f.parts.act : 'rig:' + f.action + ':' + (f.emotion || ''))
   function layout(W, H) {
     const k = Math.max(W / ROOM_W * ZOOM, H / ROOM_H)
     const roomH = ROOM_H * k
@@ -235,6 +240,7 @@
       const propY = y0 => useCozy ? lerp(floor.farY, floor.nearY, (y0 - oldFloor.farY) / (oldFloor.nearY - oldFloor.farY)) : y0
       const layers = []
       let bedGeo = null
+      let tubGeo = null
       const seenProps = new Set()
 
       // предметы комнаты
@@ -264,6 +270,7 @@
           const inner = drawFn
           drawFn = () => { ctx.save(); ctx.shadowColor = 'rgba(255,230,150,0.9)'; ctx.shadowBlur = 24 * k; inner(); ctx.restore() }
         }
+        if (/^tub-front/.test(id)) tubGeo = { x, y, w, h }
         layers.push({ y: sortY, tubBack: /^tub-back/.test(id), tubFront: /^tub-front/.test(id), draw: drawFn })
         if (wid && !/^tub-back/.test(id) && wid !== 'window' && wid !== 'towel' && wid !== 'shampoo') hits.push({ id: wid, kind: 'prop', room: ri, x: x - w / 2, y: y - h, w, h })
       }
@@ -313,7 +320,9 @@
         if (!s.frame.moving && inB > 0 && !BED_ACT[s.frame.action]) inB = 0
         if (!s.frame.moving && inT > 0 && s.frame.action !== 'bath') inT = 0
         inB = inB * inB * (3 - 2 * inB); inT = inT * inT * (3 - 2 * inT)
-        const lift = bedGeo ? bedGeo.h * 0.14 * inB : 0
+        // «Перепрыгивает» борт: пока вход или выход идёт (0<вход<1), добавляем дугу вверх
+        const hop = (g, v) => (g ? g.h * 0.22 * 4 * v * (1 - v) : 0)
+        const lift = bedGeo ? bedGeo.h * 0.14 * inB + hop(bedGeo, inB) : hop(tubGeo, inT)
         const py = py0 - lift
         layers.push({
           y: fl.y,
@@ -322,7 +331,18 @@
             // Тео на главном плане: длина тела на ближней линии = доля ширины экрана. Глубина меняет размер слабо (0.85..1)
             const tdepth = (fl.scale - floor.farScale) / (floor.nearScale - floor.farScale)
             const sc = (FRAME[s.stage] * W / LENGTH[s.stage]) * (0.85 + 0.15 * tdepth)
+            const key = poseKey(s.frame)
+            if (!fade || fade.key !== key) {
+              // новая поза: запоминаем прошлую, если она была совсем недавно
+              const recent = lastTeo && s.now - lastTeo.now < 400
+              fade = { key, t0: s.now, prev: recent && lastTeo.key !== key ? lastTeo : null }
+            }
+            lastTeo = { key, frame: s.frame, now: s.now }
+            const fk = fade.prev ? clamp((s.now - fade.t0) / FADE_MS, 0, 1) : 1
+            if (fade.prev && fk < 1) drawTeo(ctx, assets, s.stage, fade.prev.frame, px, py, sc, fade.prev.now)
+            if (fk < 1) ctx.globalAlpha = 0.25 + 0.75 * fk
             const box = drawTeo(ctx, assets, s.stage, s.frame, px, py, sc, s.now)
+            ctx.globalAlpha = 1
             if (box) {
               hits.push({ id: 'teo', kind: 'teo', room: ri, x: px - box.w / 2, y: py - box.h, w: box.w, h: box.h })
               if (s.frame.bubble) drawBubble(ctx, px, py - box.h - 10 * k, s.frame.bubble, k)

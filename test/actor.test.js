@@ -548,3 +548,30 @@ test('frame отдаёт время и длительность текущего
   assert.equal(f.dur, 1500)
   assert.equal(f.parts.act, 'bow')
 })
+
+test('actor: переходы: из лёжа и из сидя сначала встаёт, в лёжа сначала ложится', () => {
+  const kindOf = a => (a.step ? (a.step.type === 'go' ? 'walk' : a.step.action) : null)
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    for (const patch of [{ needs: { energy: 30 } }, { needs: { energy: 100 } }, { sleeping: true, needs: { energy: 30 } }]) {
+      const s = mk(10, patch)
+      const v = vw(s)
+      const ctx = { rand: lcg(seed) }
+      let a = A.create(T0)
+      if (patch.needs && patch.needs.energy === 30 && !patch.sleeping) a = A.onCare(a, 'toggleSleep', L.toggleSleep(s, T0), T0, vw(L.toggleSleep(s, T0).state), ctx).actor
+      const seen = []
+      for (let t = T0; t <= T0 + 240000; t += 100) {
+        a = A.advance(a, t, v, ctx).actor
+        const k = kindOf(a)
+        if (k && seen[seen.length - 1] !== k) seen.push(k)
+      }
+      const LOW = ['sit', 'beg', 'ask', 'roll']
+      const LYING = ['lie', 'sleep', 'lie-sick', 'lie-down']
+      for (let i = 1; i < seen.length; i++) {
+        const p = seen[i - 1], n = seen[i]
+        assert.ok(!(LYING.includes(p) && n === 'walk'), `из лёжа сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        assert.ok(!(LOW.includes(p) && n === 'walk'), `из позы внизу сразу идёт: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+        assert.ok(!(['lie', 'sleep', 'lie-sick'].includes(n) && !LYING.includes(p)), `ложится без перехода: ${seen.slice(Math.max(0, i - 3), i + 1)}`)
+      }
+    }
+  }
+})
